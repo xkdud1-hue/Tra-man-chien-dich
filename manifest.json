@@ -1,0 +1,17 @@
+{
+  "name": "Tra Đội Hình Nhanh",
+  "short_name": "Tra Đội Hình",
+  "description": "Tự phân tuyến Tatadex & Critter Formations cho Chiến Thú Hỗn Chiến",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
