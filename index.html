@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tra Đội Hình — Chiến Thú Hỗn Chiến</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: radial-gradient(circle at top, #172554 0%, #0f172a 48%, #090e1a 100%);
+      min-height: 100vh;
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      backdrop-filter: blur(12px);
+    }
+    .tap-btn {
+      transition: transform 0.12s ease, opacity 0.15s ease, background-color 0.15s ease;
+    }
+    .tap-btn:active {
+      transform: scale(0.97);
+    }
+  </style>
+</head>
+<body class="text-slate-100 antialiased px-4 py-6 sm:py-10">
+  <main class="max-w-lg mx-auto space-y-5">
+    <!-- Header -->
+    <header class="flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center shadow-lg shadow-orange-500/20 text-slate-950 font-black text-xl select-none">
+          T
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white leading-tight">
+            Tra Đội Hình Nhanh
+          </h1>
+          <p class="text-xs text-slate-400">
+            Chiến Thú Hỗn Chiến · Tự phân tuyến Tatadex &amp; Critter Formations
+          </p>
+        </div>
+      </div>
+      <button id="guideToggleBtn" type="button"
+        class="tap-btn px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 shrink-0">
+        Ghim icon
+      </button>
+    </header>
+
+    <!-- Collapsible Pin-to-Home Guide -->
+    <section id="guidePanel" class="hidden glass-card rounded-2xl p-4 text-xs text-slate-300 space-y-2 border-amber-500/30">
+      <div class="flex items-center justify-between">
+        <span class="font-bold text-amber-300">Cách đưa ra màn hình chính (Chrome Android)</span>
+        <button id="guideCloseBtn" type="button" class="text-slate-400 hover:text-white font-bold px-1.5 py-0.5">✕</button>
+      </div>
+      <ol class="list-decimal list-inside space-y-1 text-slate-300">
+        <li>Mở trang web này (hoặc <span class="text-white font-medium">tatadex.site/vi</span> / <span class="text-white font-medium">critterformations.com/vi</span>) bằng Chrome.</li>
+        <li>Chạm biểu tượng <span class="px-1.5 py-0.5 rounded bg-slate-800 text-white font-mono">⋮</span> ở góc trên phải.</li>
+        <li>Chọn <span class="text-white font-semibold">Thêm vào Màn hình chính</span> để tạo icon 1 chạm.</li>
+      </ol>
+    </section>
+
+    <!-- Smart Stage Lookup Card -->
+    <section class="glass-card rounded-3xl p-4 sm:p-5 shadow-2xl space-y-4">
+      <form id="lookupForm" class="space-y-3" novalidate>
+        <label for="stageInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-400">
+          Nhập mã màn (vd: 26-50, 26-56, 27-10) hoặc số chương
+        </label>
+        <div class="flex gap-2">
+          <input id="stageInput" type="text" inputmode="text" autocomplete="off"
+            placeholder="Ví dụ: 26-56"
+            class="flex-1 min-w-0 rounded-2xl bg-slate-900/90 border border-slate-700 focus:border-sky-400 focus:outline-none px-4 py-3 text-base font-bold text-white placeholder-slate-500" />
+          <button type="submit"
+            class="tap-btn shrink-0 px-5 py-3 rounded-2xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-sky-500/20">
+            Tra ngay
+          </button>
+        </div>
+        <p id="inputError" class="hidden text-xs text-rose-400 font-medium"></p>
+      </form>
+
+      <!-- Live Route Preview -->
+      <div id="routeCard" class="rounded-2xl bg-slate-900/80 border border-slate-800 p-4 space-y-3">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="routeBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                Màn lẻ
+              </span>
+              <span id="routeStageTitle" class="text-sm font-extrabold text-white">Màn 26-56</span>
+            </div>
+            <p id="routeReason" class="text-xs text-slate-400 mt-1">
+              Không kết thúc bằng số 0 → mở thẳng Critter Formations Chương 26 (bỏ qua Tatadex cho nhanh).
+            </p>
+          </div>
+        </div>
+
+        <div id="routeActions" class="flex flex-col sm:flex-row gap-2">
+          <a id="primaryBtn" href="https://critterformations.com/vi/chapter/26/" target="_blank" rel="noopener noreferrer"
+            class="tap-btn flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm text-center">
+            Mở Critter Formations (C26) ↗
+          </a>
+          <button id="copyPrimaryBtn" type="button"
+            class="tap-btn px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-sm">
+            Chép link
+          </button>
+        </div>
+
+        <div class="flex flex-wrap gap-2 pt-1">
+          <a id="secondaryLink" href="https://tatadex.site/vi/campaign" target="_blank" rel="noopener noreferrer"
+            class="tap-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 text-xs font-medium text-sky-300">
+            Tatadex Danh sách màn ↗
+          </a>
+          <a id="googleLink" href="https://www.google.com/search?q=%22Clash+of+Critters%22+%2226-56%22" target="_blank" rel="noopener noreferrer"
+            class="tap-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 text-xs font-medium text-slate-300">
+            Tìm Google ↗
+          </a>
+        </div>
+      </div>
+
+      <!-- Quick Step Buttons -->
+      <div class="space-y-2">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Thử nhanh</p>
+        <div class="flex flex-wrap gap-2" id="quickChips">
+          <button type="button" data-stage="26-50" class="tap-btn px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200">26-50</button>
+          <button type="button" data-stage="26-51" class="tap-btn px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200">26-51</button>
+          <button type="button" data-stage="26-56" class="tap-btn px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200">26-56</button>
+          <button type="button" data-stage="26-60" class="tap-btn px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200">26-60</button>
+          <button type="button" data-stage="26-65" class="tap-btn px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200">26-65</button>
+          <button type="button" data-stage="27-10" class="tap-btn px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200">27-10</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Direct Hub Shortcuts -->
+    <section class="glass-card rounded-3xl p-4 sm:p-5 space-y-3">
+      <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Lối tắt chính</h2>
+      <div class="grid grid-cols-2 gap-2.5">
+        <a href="https://tatadex.site/vi" target="_blank" rel="noopener noreferrer"
+          class="tap-btn rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 p-3.5 space-y-1">
+          <div class="text-sm font-extrabold text-amber-300">Tatadex ↗</div>
+          <div class="text-[11px] text-slate-400">Màn tròn, Tier list, Giftcode, Icon</div>
+        </a>
+        <a href="https://critterformations.com/vi/" target="_blank" rel="noopener noreferrer"
+          class="tap-btn rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 p-3.5 space-y-1">
+          <div class="text-sm font-extrabold text-emerald-300">Critter Formations ↗</div>
+          <div class="text-[11px] text-slate-400">Màn lẻ, bậc T1–T3, Võ đường, Boss</div>
+        </a>
+        <a href="https://tatadex.site/vi/campaign" target="_blank" rel="noopener noreferrer"
+          class="tap-btn rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 p-3.5 space-y-1">
+          <div class="text-sm font-extrabold text-sky-300">Màn chiến dịch ↗</div>
+          <div class="text-[11px] text-slate-400">Danh sách màn tròn 10–80</div>
+        </a>
+        <a href="https://critterformations.com/vi/chapter/26/" target="_blank" rel="noopener noreferrer"
+          class="tap-btn rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 p-3.5 space-y-1">
+          <div class="text-sm font-extrabold text-violet-300">Chương 26 ↗</div>
+          <div class="text-[11px] text-slate-400">Đủ màn 26-1 → 26-80</div>
+        </a>
+      </div>
+    </section>
+
+    <!-- Recent History -->
+    <section class="glass-card rounded-3xl p-4 sm:p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Vừa tra gần đây</h2>
+        <button id="clearHistoryBtn" type="button" class="hidden text-xs font-semibold text-slate-400 hover:text-rose-400">
+          Xóa
+        </button>
+      </div>
+      <div id="historyList" class="flex flex-wrap gap-2">
+        <p class="text-xs text-slate-500">Chưa có lịch sử. Nhập mã màn để bắt đầu.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 px-4 py-2 rounded-xl bg-slate-100 text-slate-950 font-bold text-xs shadow-xl opacity-0 pointer-events-none transition-opacity duration-200">
+    Đã sao chép liên kết
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'tatadex_launcher_history_v1';
+    const stageInput = document.getElementById('stageInput');
+    const lookupForm = document.getElementById('lookupForm');
+    const inputError = document.getElementById('inputError');
+    const routeBadge = document.getElementById('routeBadge');
+    const routeStageTitle = document.getElementById('routeStageTitle');
+    const routeReason = document.getElementById('routeReason');
+    const primaryBtn = document.getElementById('primaryBtn');
+    const copyPrimaryBtn = document.getElementById('copyPrimaryBtn');
+    const secondaryLink = document.getElementById('secondaryLink');
+    const googleLink = document.getElementById('googleLink');
+    const historyList = document.getElementById('historyList');
+    const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+    const toast = document.getElementById('toast');
+    const guidePanel = document.getElementById('guidePanel');
+    const guideToggleBtn = document.getElementById('guideToggleBtn');
+    const guideCloseBtn = document.getElementById('guideCloseBtn');
+
+    let currentPrimaryUrl = 'https://critterformations.com/vi/chapter/26/';
+    let toastTimer = null;
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 1800);
+    }
+
+    function loadHistory() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveHistory(items) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(items.slice(0, 10)));
+      } catch (e) {
+        // Ignore storage errors in restricted contexts
+      }
+    }
+
+    function addToHistory(label) {
+      const prev = loadHistory().filter(x => x !== label);
+      const next = [label, ...prev].slice(0, 10);
+      saveHistory(next);
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const items = loadHistory();
+      if (items.length === 0) {
+        clearHistoryBtn.classList.add('hidden');
+        historyList.innerHTML = '<p class="text-xs text-slate-500">Chưa có lịch sử. Nhập mã màn để bắt đầu.</p>';
+        return;
+      }
+      clearHistoryBtn.classList.remove('hidden');
+      historyList.innerHTML = '';
+      items.forEach(item => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'tap-btn px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200';
+        btn.textContent = item;
+        btn.addEventListener('click', () => {
+          stageInput.value = item;
+          updateRoute(item, false);
+        });
+        historyList.appendChild(btn);
+      });
+    }
+
+    function parseQuery(raw) {
+      const s = raw.trim().replace(/\s+/g, '');
+      const fullMatch = s.match(/^(\d{1,3})-(\d{1,3})$/);
+      if (fullMatch) {
+        return {
+          type: 'stage',
+          chapter: parseInt(fullMatch[1], 10),
+          stageNum: parseInt(fullMatch[2], 10),
+          label: `${parseInt(fullMatch[1], 10)}-${parseInt(fullMatch[2], 10)}`
+        };
+      }
+      const chMatch = s.match(/^(\d{1,3})$/);
+      if (chMatch) {
+        const ch = parseInt(chMatch[1], 10);
+        if (ch >= 1 && ch <= 200) {
+          return { type: 'chapter', chapter: ch, label: `Chương ${ch}` };
+        }
+      }
+      return null;
+    }
+
+    function updateRoute(raw, record = true) {
+      const parsed = parseQuery(raw);
+      if (!parsed) {
+        inputError.textContent = 'Nhập đúng định dạng mã màn (vd: 26-56) hoặc số chương (vd: 26).';
+        inputError.classList.remove('hidden');
+        return false;
+      }
+      inputError.classList.add('hidden');
+
+      if (parsed.type === 'chapter') {
+        const cfUrl = `https://critterformations.com/vi/chapter/${parsed.chapter}/`;
+        currentPrimaryUrl = cfUrl;
+        routeBadge.textContent = 'Cả chương';
+        routeBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-violet-500/20 text-violet-300 border border-violet-500/30';
+        routeStageTitle.textContent = `Chương ${parsed.chapter}`;
+        routeReason.textContent = `Mở thẳng toàn bộ đội hình Chương ${parsed.chapter} trên Critter Formations (có đủ màn lẻ & bậc T1–T3).`;
+        primaryBtn.href = cfUrl;
+        primaryBtn.textContent = `Mở Critter Formations (C${parsed.chapter}) ↗`;
+        primaryBtn.className = 'tap-btn flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-violet-400 hover:bg-violet-300 text-slate-950 font-extrabold text-sm text-center';
+        secondaryLink.href = 'https://tatadex.site/vi/campaign';
+        secondaryLink.textContent = 'Tatadex Danh sách màn ↗';
+        googleLink.href = `https://www.google.com/search?q=${encodeURIComponent(`"Clash of Critters" "Chapter ${parsed.chapter}" OR "Chương ${parsed.chapter}"`)}`;
+        if (record) addToHistory(String(parsed.chapter));
+        return true;
+      }
+
+      const { chapter, stageNum, label } = parsed;
+      const isRound = stageNum % 10 === 0;
+      const cfUrl = `https://critterformations.com/vi/chapter/${chapter}/`;
+      const tdUrl = `https://tatadex.site/vi/campaign/${label}`;
+
+      if (isRound) {
+        currentPrimaryUrl = tdUrl;
+        routeBadge.textContent = 'Màn tròn (…0)';
+        routeBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30';
+        routeStageTitle.textContent = `Màn ${label}`;
+        routeReason.textContent = `Kết thúc bằng số 0 → ưu tiên mở Tatadex. Nếu bị khóa Hội viên hoặc cần bậc T1–T3 thì bấm sang Critter Formations.`;
+        primaryBtn.href = tdUrl;
+        primaryBtn.textContent = `Mở Tatadex (${label}) ↗`;
+        primaryBtn.className = 'tap-btn flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-extrabold text-sm text-center';
+        secondaryLink.href = cfUrl;
+        secondaryLink.textContent = `Critter Formations C${chapter} ↗`;
+      } else {
+        currentPrimaryUrl = cfUrl;
+        routeBadge.textContent = 'Màn lẻ';
+        routeBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+        routeStageTitle.textContent = `Màn ${label}`;
+        routeReason.textContent = `Không kết thúc bằng số 0 → mở thẳng Critter Formations Chương ${chapter} (bỏ qua Tatadex cho nhanh).`;
+        primaryBtn.href = cfUrl;
+        primaryBtn.textContent = `Mở Critter Formations (C${chapter}) ↗`;
+        primaryBtn.className = 'tap-btn flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-sm text-center';
+        secondaryLink.href = 'https://tatadex.site/vi/campaign';
+        secondaryLink.textContent = 'Tatadex Danh sách màn ↗';
+      }
+
+      googleLink.href = `https://www.google.com/search?q=${encodeURIComponent(`"Clash of Critters" "${label}"`)}`;
+      if (record) addToHistory(label);
+      return true;
+    }
+
+    lookupForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (updateRoute(stageInput.value, true)) {
+        showToast('Đã cập nhật đường dẫn nhanh');
+      }
+    });
+
+    stageInput.addEventListener('input', () => {
+      if (parseQuery(stageInput.value)) {
+        updateRoute(stageInput.value, false);
+      }
+    });
+
+    copyPrimaryBtn.addEventListener('click', () => {
+      const text = currentPrimaryUrl;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Đã sao chép liên kết')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    });
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Đã sao chép liên kết');
+      } catch (e) {
+        showToast('Không thể sao chép tự động');
+      }
+      document.body.removeChild(ta);
+    }
+
+    document.getElementById('quickChips').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-stage]');
+      if (!btn) return;
+      const st = btn.getAttribute('data-stage');
+      stageInput.value = st;
+      updateRoute(st, true);
+    });
+
+    clearHistoryBtn.addEventListener('click', () => {
+      saveHistory([]);
+      renderHistory();
+      showToast('Đã xóa lịch sử');
+    });
+
+    guideToggleBtn.addEventListener('click', () => {
+      guidePanel.classList.toggle('hidden');
+    });
+
+    guideCloseBtn.addEventListener('click', () => {
+      guidePanel.classList.add('hidden');
+    });
+
+    renderHistory();
+    updateRoute('26-56', false);
+  </script>
+</body>
+</html>
