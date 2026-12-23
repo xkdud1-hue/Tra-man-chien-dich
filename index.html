@@ -25,25 +25,81 @@
       backdrop-filter: blur(12px);
     }
     .tap-btn {
-      transition: transform 0.12s ease, opacity 0.15s ease, background-color 0.15s ease;
+      transition: transform 0.12s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
     }
     .tap-btn:active {
       transform: scale(0.97);
     }
+    .board-surface {
+      background: linear-gradient(180deg, rgba(30, 41, 59, 0.92) 0%, rgba(15, 23, 42, 0.96) 100%);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+    .board-cell {
+      aspect-ratio: 1 / 1;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 0.65rem;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .board-cell.occupied {
+      background: radial-gradient(circle at 50% 35%, rgba(56, 189, 248, 0.16), rgba(15, 23, 42, 0.92));
+      border-color: rgba(148, 163, 184, 0.32);
+    }
+    .tier-badge {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      font-size: 9px;
+      line-height: 1;
+      font-weight: 800;
+      padding: 2px 4px;
+      border-radius: 5px;
+      letter-spacing: 0.02em;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+    }
+    .tier-T1 { background: #38bdf8; color: #082f49; }
+    .tier-T2 { background: #c084fc; color: #2e1065; }
+    .tier-T3 { background: #fbbf24; color: #451a03; }
+    .tier-T4 { background: #fb7185; color: #4c0519; }
+    .cell-name {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(to top, rgba(2, 6, 23, 0.92) 55%, rgba(2, 6, 23, 0));
+      font-size: 8.5px;
+      line-height: 1.15;
+      padding: 4px 2px 2px;
+      text-align: center;
+      color: #f1f5f9;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="text-slate-100 antialiased px-4 py-6 sm:py-10">
-  <main class="max-w-lg mx-auto space-y-4">
+<body class="text-slate-100 antialiased px-3 sm:px-5 py-5 sm:py-8">
+  <main class="max-w-3xl mx-auto space-y-4">
+    <!-- Header -->
     <header class="flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <img src="icon.png" alt="Logo Tra Đội Hình"
-          class="w-12 h-12 rounded-2xl object-cover shadow-lg shadow-orange-500/25 border border-amber-400/50 shrink-0" />
-        <div>
-          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white leading-tight">
+      <div class="flex items-center gap-3 min-w-0">
+        <img id="appLogo"
+          src="https://raw.githubusercontent.com/xkdud1-hue/Tra-man-chien-dich/main/icon.png"
+          alt="Logo Tra Đội Hình"
+          class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl object-cover shadow-lg shadow-orange-500/25 border border-amber-400/50 shrink-0" />
+        <div class="min-w-0">
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white leading-tight truncate">
             Tra Đội Hình Nhanh
           </h1>
-          <p class="text-xs text-slate-400">
-            Chiến Thú Hỗn Chiến · Tự phân tuyến Tatadex &amp; Critter Formations
+          <p class="text-xs text-slate-400 truncate">
+            Chiến Thú Hỗn Chiến · Tatadex &amp; Critter Formations
           </p>
         </div>
       </div>
@@ -53,6 +109,7 @@
       </button>
     </header>
 
+    <!-- PWA Pin Guide -->
     <section id="guidePanel" class="hidden glass-card rounded-2xl p-4 text-xs text-slate-300 space-y-2 border-amber-500/30">
       <div class="flex items-center justify-between">
         <span class="font-bold text-amber-300">Cách đưa ra màn hình chính (Chrome Android)</span>
@@ -65,85 +122,218 @@
       </ol>
     </section>
 
-    <section class="glass-card rounded-3xl p-4 sm:p-5 shadow-2xl space-y-3.5">
-      <form id="lookupForm" class="space-y-2" novalidate>
-        <input id="stageInput" type="text" inputmode="text" autocomplete="off"
-          placeholder="Nhập mã màn (vd: 26-56) hoặc số chương..."
-          aria-label="Nhập mã màn hoặc số chương"
-          class="w-full rounded-2xl bg-slate-900/90 border border-slate-700 focus:border-sky-400 focus:outline-none px-4 py-3 text-base font-bold text-white placeholder-slate-500" />
-        <p id="inputError" class="hidden text-xs text-rose-400 font-medium"></p>
-      </form>
+    <!-- Primary Mode Tabs -->
+    <nav aria-label="Chế độ tra cứu" class="glass-card rounded-2xl p-1.5 grid grid-cols-3 gap-1.5">
+      <button id="tabBtnCampaign" type="button" data-tab="campaign"
+        class="tap-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold text-center">
+        ⚔️ Chiến dịch
+      </button>
+      <button id="tabBtnBoss" type="button" data-tab="boss"
+        class="tap-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold text-center">
+        👹 Thử thách Boss
+      </button>
+      <button id="tabBtnDojo" type="button" data-tab="dojo"
+        class="tap-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold text-center">
+        🥋 Võ đường
+      </button>
+    </nav>
 
-      <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-3.5 space-y-3">
-        <div class="flex flex-col sm:flex-row gap-2">
-          <a id="primaryBtn" href="https://critterformations.com/vi/chapter/26/" target="_blank" rel="noopener noreferrer"
-            class="tap-btn flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-sm text-center">
-            Mở Critter Formations (C26) ↗
-          </a>
-          <button id="copyPrimaryBtn" type="button"
-            class="tap-btn px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-sm">
-            Chép link
-          </button>
+    <!-- ==================== TAB 1: CAMPAIGN ==================== -->
+    <div id="panelCampaign" class="space-y-4">
+      <section class="glass-card rounded-3xl p-4 sm:p-5 shadow-2xl space-y-3.5">
+        <form id="lookupForm" class="space-y-2" novalidate>
+          <input id="stageInput" type="text" inputmode="text" autocomplete="off"
+            placeholder="Nhập mã màn (vd: 26-56) hoặc số chương..."
+            aria-label="Nhập mã màn hoặc số chương"
+            class="w-full rounded-2xl bg-slate-900/90 border border-slate-700 focus:border-sky-400 focus:outline-none px-4 py-3 text-base font-bold text-white placeholder-slate-500" />
+          <p id="inputError" class="hidden text-xs text-rose-400 font-medium"></p>
+        </form>
+
+        <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-3.5 space-y-3">
+          <div class="flex flex-col sm:flex-row gap-2">
+            <a id="primaryBtn" href="https://critterformations.com/vi/chapter/26/" target="_blank" rel="noopener noreferrer"
+              class="tap-btn flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-sm text-center">
+              Mở Critter Formations (C26) ↗
+            </a>
+            <button id="copyPrimaryBtn" type="button"
+              class="tap-btn px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-sm">
+              Chép link
+            </button>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <a id="secondaryLink" href="https://tatadex.site/vi/campaign" target="_blank" rel="noopener noreferrer"
+              class="tap-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 text-xs font-medium text-sky-300">
+              Tatadex Danh sách màn ↗
+            </a>
+            <a id="googleLink" href="https://www.google.com/search?q=%22Clash+of+Critters%22+%2226-56%22" target="_blank" rel="noopener noreferrer"
+              class="tap-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 text-xs font-medium text-slate-300">
+              Tìm Google ↗
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Inline Live Campaign Formation Viewer -->
+      <section id="campaignLiveSection" class="glass-card rounded-3xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="min-w-0">
+            <h2 id="campaignLiveTitle" class="text-sm sm:text-base font-extrabold text-white truncate">Đội hình trực tiếp</h2>
+            <p id="campaignLiveSubtitle" class="text-xs text-slate-400">Tải trực tiếp bàn cờ 5×5 từ Critter Formations không cần chuyển trang.</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <div id="campaignStepBtns" class="hidden inline-flex items-center gap-1">
+              <button id="campaignPrevBtn" type="button"
+                class="tap-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200" title="Màn trước">◀</button>
+              <button id="campaignNextBtn" type="button"
+                class="tap-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200" title="Màn sau">▶</button>
+            </div>
+            <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-300 cursor-pointer select-none">
+              <input id="campaignCompactToggle" type="checkbox" checked class="accent-sky-400 rounded w-3.5 h-3.5" />
+              Ẩn hàng trống
+            </label>
+          </div>
+        </div>
+        <div id="campaignRoundNotice" class="hidden rounded-xl bg-sky-950/50 border border-sky-500/30 px-3 py-2 text-xs text-sky-200 flex flex-wrap items-center justify-between gap-2"></div>
+        <div id="campaignLiveStatus" class="hidden rounded-2xl bg-slate-900/70 border border-slate-800 p-4 text-xs text-slate-300 text-center"></div>
+        <div id="campaignBoardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+      </section>
+    </div>
+
+    <!-- ==================== TAB 2: BOSS CHALLENGE ==================== -->
+    <div id="panelBoss" class="hidden space-y-4">
+      <section class="glass-card rounded-3xl p-4 sm:p-5 space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-extrabold text-white">Chọn Trùm (Thử thách Boss)</h2>
+          </div>
+          <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-300 cursor-pointer select-none">
+            <input id="bossCompactToggle" type="checkbox" checked class="accent-sky-400 rounded w-3.5 h-3.5" />
+            Ẩn hàng trống
+          </label>
         </div>
 
-        <div class="flex flex-wrap gap-2">
-          <a id="secondaryLink" href="https://tatadex.site/vi/campaign" target="_blank" rel="noopener noreferrer"
-            class="tap-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 text-xs font-medium text-sky-300">
-            Tatadex Danh sách màn ↗
-          </a>
-          <a id="googleLink" href="https://www.google.com/search?q=%22Clash+of+Critters%22+%2226-56%22" target="_blank" rel="noopener noreferrer"
-            class="tap-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 text-xs font-medium text-slate-300">
-            Tìm Google ↗
-          </a>
+        <!-- 5 Boss Selector Grid -->
+        <div id="bossSelector" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+
+        <!-- Filter & Direct Source Links -->
+        <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div id="bossSourceFilters" class="flex flex-wrap gap-1.5">
+            <button type="button" data-boss-src="all" class="boss-src-btn tap-btn px-3 py-1.5 rounded-xl text-xs font-bold">Tất cả</button>
+            <button type="button" data-boss-src="cf" class="boss-src-btn tap-btn px-3 py-1.5 rounded-xl text-xs font-bold">Critter Formations</button>
+            <button type="button" data-boss-src="td" class="boss-src-btn tap-btn px-3 py-1.5 rounded-xl text-xs font-bold">Tatadex</button>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <a id="bossTdLink" href="https://tatadex.site/vi/boss/dean-zobo" target="_blank" rel="noopener noreferrer"
+              class="tap-btn px-3 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/35 text-xs font-bold text-sky-300">
+              Tatadex ↗
+            </a>
+            <a id="bossCfLink" href="https://critterformations.com/vi/boss/dean-zobo/" target="_blank" rel="noopener noreferrer"
+              class="tap-btn px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-xs font-bold text-emerald-300">
+              Critter Formations ↗
+            </a>
+          </div>
         </div>
-      </div>
-    </section>
 
-    <section class="glass-card rounded-3xl p-4 sm:p-5 space-y-3">
-      <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Lối tắt chính</h2>
-      <div class="grid grid-cols-2 gap-2.5">
-        <a href="https://tatadex.site/vi" target="_blank" rel="noopener noreferrer"
-          class="tap-btn rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 p-3.5 space-y-1">
-          <div class="text-sm font-extrabold text-amber-300">Tatadex ↗</div>
-          <div class="text-[11px] text-slate-400">Màn tròn, Tier list, Giftcode, Icon</div>
-        </a>
-        <a href="https://critterformations.com/vi/" target="_blank" rel="noopener noreferrer"
-          class="tap-btn rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 p-3.5 space-y-1">
-          <div class="text-sm font-extrabold text-emerald-300">Critter Formations ↗</div>
-          <div class="text-[11px] text-slate-400">Màn lẻ, bậc T1–T3, Võ đường, Boss</div>
-        </a>
-        <a href="https://tatadex.site/vi/campaign" target="_blank" rel="noopener noreferrer"
-          class="tap-btn rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 p-3.5 space-y-1">
-          <div class="text-sm font-extrabold text-sky-300">Màn chiến dịch ↗</div>
-          <div class="text-[11px] text-slate-400">Danh sách màn tròn 10–80</div>
-        </a>
-        <a href="https://critterformations.com/vi/chapter/26/" target="_blank" rel="noopener noreferrer"
-          class="tap-btn rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 p-3.5 space-y-1">
-          <div class="text-sm font-extrabold text-violet-300">Chương 26 ↗</div>
-          <div class="text-[11px] text-slate-400">Đủ màn 26-1 → 26-80</div>
-        </a>
-      </div>
-    </section>
+        <div id="bossSummaryBar" class="text-xs font-semibold text-slate-300 flex flex-wrap items-center justify-between gap-2 px-1"></div>
+      </section>
 
-    <section class="glass-card rounded-3xl p-4 sm:p-5 space-y-3">
-      <div class="flex items-center justify-between">
-        <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Vừa tra gần đây</h2>
-        <button id="clearHistoryBtn" type="button" class="hidden text-xs font-semibold text-slate-400 hover:text-rose-400">
-          Xóa
-        </button>
-      </div>
-      <div id="historyList" class="flex flex-wrap gap-2">
-        <p class="text-xs text-slate-500">Chưa có lịch sử. Nhập mã màn để bắt đầu.</p>
-      </div>
-    </section>
+      <!-- Boss Formation Boards -->
+      <section id="bossBoardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></section>
+    </div>
+
+    <!-- ==================== TAB 3: BADGE DOJO ==================== -->
+    <div id="panelDojo" class="hidden space-y-4">
+      <section class="glass-card rounded-3xl p-4 sm:p-5 space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-extrabold text-white">Võ đường Huy hiệu (5 Hệ · Tầng 1–7)</h2>
+          </div>
+        </div>
+
+        <!-- 5 Element Selector -->
+        <div id="dojoElementSelector" class="grid grid-cols-5 gap-1.5 sm:gap-2"></div>
+
+        <!-- Floor 1-7 + Quick Stage Filter -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Chọn Tầng</span>
+            <input id="dojoQuickInput" type="text" inputmode="text" autocomplete="off"
+              placeholder="Lọc nhanh (vd: 5-3)"
+              aria-label="Lọc nhanh màn Võ đường"
+              class="w-36 sm:w-44 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-amber-400 focus:outline-none px-3 py-1.5 text-xs font-bold text-white placeholder-slate-500" />
+          </div>
+          <div id="dojoFloorSelector" class="grid grid-cols-7 gap-1.5"></div>
+        </div>
+
+        <!-- Stage 1-10 Selector -->
+        <div class="space-y-1.5">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Chọn Màn trong tầng</span>
+          <div id="dojoStageSelector" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Source Filter & Direct Source Links -->
+        <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div id="dojoSourceFilters" class="flex flex-wrap gap-1.5">
+            <button type="button" data-dojo-src="all" class="dojo-src-btn tap-btn px-3 py-1.5 rounded-xl text-xs font-bold">Tất cả</button>
+            <button type="button" data-dojo-src="cf" class="dojo-src-btn tap-btn px-3 py-1.5 rounded-xl text-xs font-bold">Critter Formations</button>
+            <button type="button" data-dojo-src="td" class="dojo-src-btn tap-btn px-3 py-1.5 rounded-xl text-xs font-bold">Tatadex</button>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <a id="dojoTdLink" href="https://tatadex.site/vi/dojo/fire/stage/1" target="_blank" rel="noopener noreferrer"
+              class="tap-btn px-3 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/35 text-xs font-bold text-sky-300">
+              Tatadex ↗
+            </a>
+            <a id="dojoCfLink" href="https://critterformations.com/vi/dojo/fire/" target="_blank" rel="noopener noreferrer"
+              class="tap-btn px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-xs font-bold text-emerald-300">
+              Critter Formations ↗
+            </a>
+          </div>
+        </div>
+
+        <div id="dojoSummaryBar" class="text-xs font-semibold text-slate-300 flex flex-wrap items-center justify-between gap-2 px-1"></div>
+        <div id="dojoFloorNotice" class="hidden rounded-xl bg-sky-950/50 border border-sky-500/30 px-3 py-2 text-xs text-sky-200 flex flex-wrap items-center justify-between gap-2"></div>
+      </section>
+
+      <!-- Dojo Formation Boards -->
+      <section id="dojoBoardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></section>
+    </div>
   </main>
 
-  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 px-4 py-2 rounded-xl bg-slate-100 text-slate-950 font-bold text-xs shadow-xl opacity-0 pointer-events-none transition-opacity duration-200">
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 px-4 py-2 rounded-xl bg-slate-100 text-slate-950 font-bold text-xs shadow-xl opacity-0 pointer-events-none transition-opacity duration-200 z-50">
     Đã sao chép liên kết
   </div>
 
   <script>
-    const STORAGE_KEY = 'tatadex_launcher_history_v1';
+    const FORMATIONS_DATA = {"bossMeta":[{"slug":"dean-zobo","name":"Dean Zobo","img":"https://tatadex.site/boss/dean-zobo.webp"},{"slug":"frankenfish","name":"Frankenfish","img":"https://tatadex.site/boss/frankenfish.webp"},{"slug":"pop-star","name":"Pop Star","img":"https://tatadex.site/boss/pop-star.webp"},{"slug":"road-bully","name":"Road Bully","img":"https://tatadex.site/boss/road-bully.webp"},{"slug":"tipsy-zobo","name":"Tipsy Zobo","img":"https://tatadex.site/boss/tipsy-zobo.webp"}],"boss":{"dean-zobo":[{"src":"cf","title":"Độ khó 74","meta":"Lv.519 · Boomking · 12/11/2026","cells":[[1,"Electroar","electroar","T2"],[2,"Serrabloom","serrabloom","T3"],[3,"Hellhound","hellhound","T3"],[4,"Puffbelly","puffbelly","T2"],[6,"Firecoil","firecoil","T2"],[7,"Flarevix","flarevix","T3"],[8,"Cheerspring","cheerspring","T3"],[9,"Sulfunk","sulfunk","T2"],[10,"Ignisnap","ignisnap","T2"],[11,"Waveflutter","waveflutter","T3"],[12,"Pyroprawn","pyroprawn","T2"],[13,"Hyphoria","hyphoria","T3"],[14,"Sonarbat","sonarbat","T3"],[17,"Cactobloom","cactobloom","T2"],[22,"Scorchwing","scorchwing","T2"]]},{"src":"cf","title":"Độ khó 88 · 96%","meta":"Lv.653 · Dis · 26/7/2026","cells":[[1,"Blitzmane","blitzmane","T3"],[2,"Serrabloom","serrabloom","T3"],[3,"Hellhound","hellhound","T3"],[5,"Embertail","embertail","T2"],[6,"Cheerspring","cheerspring","T3"],[7,"Flarevix","flarevix","T3"],[8,"Charflutter","charflutter","T3"],[9,"Sonarbat","sonarbat","T3"],[10,"Sulfunk","sulfunk","T2"],[11,"Waveflutter","waveflutter","T3"],[12,"Pyroprawn","pyroprawn","T2"],[13,"Hyphoria","hyphoria","T3"],[17,"Azurion","azurion","T3"],[18,"Solaflora","solaflora","T3"],[22,"Scorchwing","scorchwing","T2"]]},{"src":"cf","title":"Vô tận · 94.29M","meta":"Lv.1190 · Dis · 12/9/2026","cells":[[1,"Cribking","cribking","T4"],[2,"Orchitoria","orchitoria","T4"],[3,"Hellhound","hellhound","T3"],[5,"Sonarbat","sonarbat","T3"],[6,"Cheerspring","cheerspring","T3"],[7,"Kitjitsu","kitjitsu","T2"],[8,"Charflutter","charflutter","T3"],[9,"Embertail","embertail","T2"],[11,"Hyphoria","hyphoria","T3"],[12,"Azurion","azurion","T3"],[13,"Waveflutter","waveflutter","T3"],[14,"Sulfunk","sulfunk","T2"],[17,"Flarevix","flarevix","T3"],[18,"Pandaroot","pandaroot","T2"],[22,"Silversear","silversear","T3"]]},{"src":"td","title":"Tatadex #1","meta":"Khiêu Chiến Trùm · Tatadex","cells":[[0,"Charflutter","charflutter",""],[1,"Hellhound","hellhound",""],[2,"Serrabloom","serrabloom",""],[3,"Lickflicker","lickflicker",""],[6,"Hyphoria","hyphoria",""],[7,"Pyroprawn","pyroprawn",""],[8,"Cheerspring","cheerspring",""],[10,"Sulfunk","sulfunk",""],[11,"Waveflutter","waveflutter",""],[12,"Azurion","azurion",""],[13,"Sonarbat","sonarbat",""],[14,"Cindermunk","cindermunk",""],[17,"Flameow","flameow",""],[18,"Solaflora","solaflora",""],[22,"Tideon","tideon",""]]},{"src":"td","title":"Tatadex #2","meta":"Khiêu Chiến Trùm · Tatadex","cells":[[0,"Zapantler","zapantler",""],[1,"Charflutter","charflutter",""],[2,"Pyrohound","pyrohound",""],[3,"Blitzmane","blitzmane",""],[4,"Serrabloom","serrabloom",""],[5,"Frostique","frostique",""],[6,"Synthhog","synthhog",""],[7,"Pyroprawn","pyroprawn",""],[8,"Waveflutter","waveflutter",""],[9,"Embertail","embertail",""],[11,"Sulfunk","sulfunk",""],[12,"Kitjitsu","kitjitsu",""],[13,"Tideon","tideon",""],[17,"Azurion","azurion",""],[22,"Flametail","flametail",""]]},{"src":"td","title":"Tatadex #3","meta":"Khiêu Chiến Trùm · Tatadex","cells":[[1,"Lickflicker","lickflicker",""],[2,"Serrabloom","serrabloom",""],[3,"Hellhound","hellhound",""],[4,"Embertail","embertail",""],[6,"Cheerspring","cheerspring",""],[7,"Kitjitsu","kitjitsu",""],[8,"Charflutter","charflutter",""],[9,"Sonarbat","sonarbat",""],[10,"Azurion","azurion",""],[11,"Waveflutter","waveflutter",""],[12,"Pyroprawn","pyroprawn",""],[13,"Hyphoria","hyphoria",""],[14,"Sulfunk","sulfunk",""],[17,"Flarevix","flarevix",""],[22,"Silversear","silversear",""]]},{"src":"td","title":"Tatadex #4","meta":"Khiêu Chiến Trùm · Tatadex","cells":[[1,"Lickflicker","lickflicker",""],[2,"Ospisces","ospisces",""],[3,"Pyrohound","pyrohound",""],[5,"Embertail","embertail",""],[6,"Cheerspring","cheerspring",""],[7,"Serrabloom","serrabloom",""],[8,"Trippet","trippet",""],[10,"Synthhog","synthhog",""],[11,"Waveflutter","waveflutter",""],[12,"Pyroprawn","pyroprawn",""],[13,"Charflutter","charflutter",""],[14,"Sulfunk","sulfunk",""],[17,"Azurion","azurion",""],[18,"Rockwu","rockwu",""],[22,"Flametail","flametail",""]]},{"src":"td","title":"Tatadex #5","meta":"Khiêu Chiến Trùm · Tatadex","cells":[[0,"Sulfunk","sulfunk",""],[1,"Clawzor","clawzor",""],[2,"Serrabloom","serrabloom",""],[3,"Hellhound","hellhound",""],[4,"Embertail","embertail",""],[6,"Cheerspring","cheerspring",""],[7,"Azurion","azurion",""],[8,"Charflutter","charflutter",""],[10,"Solaflora","solaflora",""],[11,"Waveflutter","waveflutter",""],[12,"Pyroprawn","pyroprawn",""],[13,"Hyphoria","hyphoria",""],[14,"Synthhog","synthhog",""],[17,"Flarevix","flarevix",""],[22,"Scorchwing","scorchwing",""]]}],"frankenfish":[{"src":"cf","title":"Độ khó 51 · 96%","meta":"Lv.391 · Dis · 6/7/2026","cells":[[0,"Serrabloom","serrabloom","T3"],[2,"Voltling","voltling","T2"],[3,"Blitzmane","blitzmane","T3"],[6,"Rockwu","rockwu","T3"],[7,"Nimbuzzy","nimbuzzy","T2"],[8,"Cheerspring","cheerspring","T3"],[9,"Zapooch","zapooch","T2"],[10,"Boltskipper","boltskipper","T2"],[11,"Trippet","trippet","T2"],[12,"Sonarbat","sonarbat","T3"],[13,"Charflutter","charflutter","T3"],[14,"Surgehoof","surgehoof","T2"],[16,"Tideon","tideon","T3"],[17,"Waveflutter","waveflutter","T3"],[18,"Sparkdoe","sparkdoe","T2"]]},{"src":"cf","title":"Độ khó 86 · 99%","meta":"Lv.738 · Dis · 5/8/2026","cells":[[1,"Serrabloom","serrabloom","T3"],[3,"Voltverine","voltverine","T3"],[5,"Boltskipper","boltskipper","T2"],[7,"Cheerspring","cheerspring","T3"],[9,"Zapooch","zapooch","T2"],[11,"Sonarbat","sonarbat","T3"],[12,"Nimbuzzy","nimbuzzy","T2"],[13,"Rockwu","rockwu","T3"],[15,"Voltmare","voltmare","T3"],[16,"Hyphoria","hyphoria","T3"],[17,"Tideon","tideon","T3"],[18,"Waveflutter","waveflutter","T3"],[19,"Zapantler","zapantler","T3"],[21,"Solaflora","solaflora","T3"],[22,"Frostique","frostique","T3"]]},{"src":"cf","title":"Vô tận · 31.84M","meta":"Lv.1130 · Dis · 6/9/2026","cells":[[1,"Orchitoria","orchitoria","T4"],[3,"Zapooch","zapooch","T2"],[5,"Voltverine","voltverine","T3"],[7,"Boltallion","boltallion","T4"],[9,"Boltskipper","boltskipper","T2"],[11,"Cheerspring","cheerspring","T3"],[12,"Sonarbat","sonarbat","T3"],[13,"Charflutter","charflutter","T3"],[15,"Frostique","frostique","T3"],[16,"Hyphoria","hyphoria","T3"],[17,"Nimbuzzy","nimbuzzy","T2"],[18,"Waveflutter","waveflutter","T3"],[19,"Zapantler","zapantler","T3"],[20,"Solaflora","solaflora","T3"],[22,"Haplysia","haplysia","T4"]]},{"src":"cf","title":"Vô tận · 38.55M","meta":"Lv.1229 · Dis · 15/9/2026","cells":[[1,"Orchitoria","orchitoria","T4"],[3,"Cribking","cribking","T4"],[5,"Voltverine","voltverine","T3"],[7,"Boltallion","boltallion","T4"],[9,"Zapooch","zapooch","T2"],[11,"Cheerspring","cheerspring","T3"],[12,"Sonarbat","sonarbat","T3"],[13,"Charflutter","charflutter","T3"],[16,"Hyphoria","hyphoria","T3"],[17,"Nimbuzzy","nimbuzzy","T2"],[18,"Waveflutter","waveflutter","T3"],[19,"Zapantler","zapantler","T3"],[20,"Solaflora","solaflora","T3"],[22,"Haplysia","haplysia","T4"],[23,"Rockong","rockong","T4"]]},{"src":"td","title":"Tatadex #1","meta":"Khiêu Chiến Trùm · Tatadex","cells":[[1,"Serrabloom","serrabloom",""],[3,"Voltverine","voltverine",""],[5,"Wobbler","wobbler",""],[7,"Cheerspring","cheerspring",""],[9,"Zapup","zapup",""],[11,"Sonarbat","sonarbat",""],[12,"Galewether","galewether",""],[13,"Rockwu","rockwu",""],[15,"Surgehoof","surgehoof",""],[16,"Hyphoria","hyphoria",""],[17,"Tideon","tideon",""],[18,"Waveflutter","waveflutter",""],[19,"Zapantler","zapantler",""],[21,"Solaflora","solaflora",""],[22,"Frostique","frostique",""]]},{"src":"td","title":"Tatadex #2","meta":"Khiêu Chiến Trùm · Tatadex","cells":[[0,"Serrabloom","serrabloom",""],[2,"Voltling","voltling",""],[4,"Blitzmane","blitzmane",""],[6,"Zapooch","zapooch",""],[8,"Buzzbeak","buzzbeak",""],[11,"Boltskipper","boltskipper",""],[12,"Synthhog","synthhog",""],[13,"Voltmare","voltmare",""],[16,"Hyphoria","hyphoria",""],[17,"Nimbuzzy","nimbuzzy",""],[18,"Cheerspring","cheerspring",""],[19,"Zapantler","zapantler",""],[21,"Rockwu","rockwu",""],[22,"Waveflutter","waveflutter",""],[23,"Pandarrior","pandarrior",""]]},{"src":"td","title":"Tatadex #3","meta":"Khiêu Chiến Trùm · Tatadex","cells":[[0,"Voltverine","voltverine",""],[1,"Zapooch","zapooch",""],[3,"Nekowatt","nekowatt",""],[4,"Serrabloom","serrabloom",""],[7,"Surgehoof","surgehoof",""],[10,"Frostique","frostique",""],[11,"Trippet","trippet",""],[12,"Synthhog","synthhog",""],[13,"Cheerlet","cheerlet",""],[14,"Boltskipper","boltskipper",""],[16,"Solaflora","solaflora",""],[17,"Nimbuzzy","nimbuzzy",""],[21,"Rockwu","rockwu",""],[22,"Ripplewing","ripplewing",""],[23,"Zapantler","zapantler",""]]},{"src":"td","title":"Tatadex #4","meta":"Khiêu Chiến Trùm · Tatadex","cells":[[1,"Cheerlet","cheerlet",""],[2,"Ospisces","ospisces",""],[3,"Voltverine","voltverine",""],[4,"Buzzbeak","buzzbeak",""],[6,"Trippet","trippet",""],[7,"Fluffle","fluffle",""],[8,"Electroar","electroar",""],[9,"Frugagon","frugagon",""],[11,"Synthhog","synthhog",""],[12,"Pandaroot","pandaroot",""],[13,"Rockwu","rockwu",""],[14,"Surgehoof","surgehoof",""],[17,"Sunfleur","sunfleur",""],[18,"Zapantler","zapantler",""],[19,"Boltskipper","boltskipper",""]]}],"pop-star":[{"src":"cf","title":"Độ khó 46 · 91%","meta":"Lv.331 · Dis · 28/6/2026","cells":[[0,"Rockzilla","rockzilla","T3"],[1,"Rockwu","rockwu","T3"],[2,"Rockshell","rockshell","T3"],[4,"Snoozebo","snoozebo","T2"],[5,"Sonarbat","sonarbat","T3"],[6,"Cheerspring","cheerspring","T3"],[7,"Rattlecoil","rattlecoil","T2"],[8,"Blitzmane","blitzmane","T3"],[10,"Watchroo","watchroo","T2"],[12,"Humbleetle","humbleetle","T2"],[13,"Firecoil","firecoil","T2"],[17,"Rockhog","rockhog","T2"],[22,"Tideon","tideon","T3"],[23,"Waveflutter","waveflutter","T3"],[24,"Azurion","azurion","T3"]]},{"src":"cf","title":"Độ khó 74 · 89%","meta":"Lv.591 · Dis · 19/7/2026","cells":[[0,"Snoozebo","snoozebo","T2"],[1,"Rockzilla","rockzilla","T3"],[2,"Rockshell","rockshell","T3"],[3,"Rockwu","rockwu","T3"],[4,"Serrabloom","serrabloom","T3"],[6,"Charflutter","charflutter","T3"],[7,"Clangnaga","clangnaga","T3"],[8,"Cheerspring","cheerspring","T3"],[9,"Sonarbat","sonarbat","T3"],[10,"Solaflora","solaflora","T3"],[11,"Waveflutter","waveflutter","T3"],[12,"Humbleetle","humbleetle","T2"],[13,"Trippet","trippet","T2"],[17,"Rockhog","rockhog","T2"],[22,"Tideon","tideon","T3"]]},{"src":"cf","title":"Vô tận · 64.38M","meta":"Lv.1244 · Dis · 16/9/2026","cells":[[0,"Rizzler","rizzler","T2"],[1,"Rockzilla","rockzilla","T3"],[2,"Rockshell","rockshell","T3"],[3,"Rockong","rockong","T4"],[6,"Cheerspring","cheerspring","T3"],[7,"Rockhog","rockhog","T2"],[8,"Charflutter","charflutter","T3"],[9,"Sonarbat","sonarbat","T3"],[11,"Morphanessa","morphanessa","T4"],[12,"Zenscarab","zenscarab","T3"],[13,"Hyphoria","hyphoria","T3"],[16,"Solaflora","solaflora","T3"],[17,"Clangnaga","clangnaga","T3"],[18,"Pandaroot","pandaroot","T2"],[22,"Haplysia","haplysia","T4"]]},{"src":"td","title":"Tatadex #1","meta":"Khiêu Chiến Trùm · Tatadex","cells":[[0,"Rockshell","rockshell",""],[2,"Rockhog","rockhog",""],[3,"Cobbledon","cobbledon",""],[4,"Snoozebo","snoozebo",""],[5,"Cragolin","cragolin",""],[6,"Firecoil","firecoil",""],[7,"Humbleetle","humbleetle",""],[8,"Cheerlet","cheerlet",""],[10,"Sunfleur","sunfleur",""],[11,"Pandaroot","pandaroot",""],[12,"Watchroo","watchroo",""],[13,"Synthhog","synthhog",""],[16,"Gemsnail","gemsnail",""],[17,"Rockwu","rockwu",""],[22,"Rattlecoil","rattlecoil",""]]},{"src":"td","title":"Tatadex #2","meta":"Khiêu Chiến Trùm · Tatadex","cells":[[1,"Cragolin","cragolin",""],[2,"Rockshell","rockshell",""],[3,"Rockwu","rockwu",""],[4,"Zapantler","zapantler",""],[5,"Rockzilla","rockzilla",""],[6,"Charflutter","charflutter",""],[7,"Rockhog","rockhog",""],[8,"Cheerspring","cheerspring",""],[9,"Synthhog","synthhog",""],[11,"Trippet","trippet",""],[12,"Rattlecoil","rattlecoil",""],[14,"Solaflora","solaflora",""],[16,"Waveflutter","waveflutter",""],[17,"Humbleetle","humbleetle",""],[22,"Tideon","tideon",""]]}],"road-bully":[{"src":"cf","title":"Độ khó 68","meta":"Lv.470 · Boomking · 8/11/2026","cells":[[1,"Trippet","trippet","T2"],[2,"Snapshade","snapshade","T2"],[3,"Hellhound","hellhound","T3"],[5,"Solaflora","solaflora","T3"],[6,"Cheerspring","cheerspring","T3"],[7,"Serrabloom","serrabloom","T3"],[8,"Blitzmane","blitzmane","T3"],[9,"Capobeetle","capobeetle","T2"],[10,"Jarachnid","jarachnid","T2"],[12,"Cactobloom","cactobloom","T2"],[16,"Ignisnap","ignisnap","T2"],[17,"Waveflutter","waveflutter","T3"],[18,"Rockwu","rockwu","T3"],[19,"Sonarbat","sonarbat","T3"],[22,"Cluckeroo","cluckeroo","T2"]]},{"src":"cf","title":"Độ khó 83 · 99%","meta":"Lv.603 · Dis · 20/7/2026","cells":[[1,"Blitzmane","blitzmane","T3"],[2,"Serrabloom","serrabloom","T3"],[5,"Capobeetle","capobeetle","T2"],[6,"Charflutter","charflutter","T3"],[7,"Cactobloom","cactobloom","T2"],[8,"Cheerspring","cheerspring","T3"],[9,"Tikowl","tikowl","T2"],[10,"Solaflora","solaflora","T3"],[12,"Frugagon","frugagon","T3"],[13,"Trippet","trippet","T2"],[14,"Jarachnid","jarachnid","T2"],[16,"Tideon","tideon","T3"],[17,"Waveflutter","waveflutter","T3"],[18,"Azurion","azurion","T3"],[22,"Cluckeroo","cluckeroo","T2"]]},{"src":"cf","title":"Vô tận · 116.31M","meta":"Lv.1266 · Dis · 18/9/2026","cells":[[1,"Cribking","cribking","T4"],[2,"Orchitoria","orchitoria","T4"],[3,"Blitzmane","blitzmane","T3"],[5,"Solaflora","solaflora","T3"],[6,"Cheerspring","cheerspring","T3"],[7,"Cactobloom","cactobloom","T2"],[8,"Charflutter","charflutter","T3"],[9,"Silversear","silversear","T3"],[10,"Chronerva","chronerva","T3"],[12,"Slobberlama","slobberlama","T2"],[13,"Hyphoria","hyphoria","T3"],[14,"Sonarbat","sonarbat","T3"],[16,"Haplysia","haplysia","T4"],[17,"Morphanessa","morphanessa","T4"],[22,"Cluckeroo","cluckeroo","T2"]]},{"src":"td","title":"Tatadex #1","meta":"Khiêu Chiến Trùm · Tatadex","cells":[[0,"Capobeetle","capobeetle",""],[1,"Blitzmane","blitzmane",""],[2,"Serrabloom","serrabloom",""],[3,"Sonarbat","sonarbat",""],[4,"Solaflora","solaflora",""],[5,"Pandarrior","pandarrior",""],[6,"Cheerspring","cheerspring",""],[7,"Budboo","budboo",""],[8,"Hyphoria","hyphoria",""],[9,"Tikowl","tikowl",""],[11,"Tideon","tideon",""],[12,"Waveflutter","waveflutter",""],[13,"Azurion","azurion",""],[17,"Cactobloom","cactobloom",""],[22,"Clucky","clucky",""]]},{"src":"td","title":"Tatadex #2","meta":"Khiêu Chiến Trùm · Tatadex","cells":[[2,"Serrabloom","serrabloom",""],[5,"Frugagon","frugagon",""],[6,"Cheerlet","cheerlet",""],[7,"Cactobloom","cactobloom",""],[8,"Charflutter","charflutter",""],[9,"Solaflora","solaflora",""],[10,"Pearpair","pearpair",""],[11,"Rockwu","rockwu",""],[12,"Cluckeroo","cluckeroo",""],[13,"Trippet","trippet",""],[14,"Tikowl","tikowl",""],[16,"Bubbit","bubbit",""],[17,"Waveflutter","waveflutter",""],[18,"Azurion","azurion",""],[22,"Capobeetle","capobeetle",""]]},{"src":"td","title":"Tatadex #3","meta":"Khiêu Chiến Trùm · Tatadex","cells":[[1,"Electroar","electroar",""],[2,"Stalkerix","stalkerix",""],[5,"Sunfleur","sunfleur",""],[6,"Cheerlet","cheerlet",""],[7,"Clucky","clucky",""],[8,"Ashlarva","ashlarva",""],[10,"Pandaroot","pandaroot",""],[11,"Sonarbat","sonarbat",""],[12,"Frugatoad","frugatoad",""],[13,"Funglet","funglet",""],[17,"Cactobud","cactobud",""],[21,"Droppit","droppit",""],[22,"Dewgrub","dewgrub",""],[23,"Ignisnap","ignisnap",""],[24,"Hootlet","hootlet",""]]},{"src":"td","title":"Tatadex #4","meta":"Khiêu Chiến Trùm · Tatadex","cells":[[1,"Blitzmane","blitzmane",""],[2,"Serrabloom","serrabloom",""],[5,"Capobeetle","capobeetle",""],[6,"Cheerspring","cheerspring",""],[7,"Cactobloom","cactobloom",""],[8,"Charflutter","charflutter",""],[9,"Sonarbat","sonarbat",""],[10,"Solaflora","solaflora",""],[12,"Frugagon","frugagon",""],[13,"Hyphoria","hyphoria",""],[14,"Pandarrior","pandarrior",""],[17,"Cluckeroo","cluckeroo",""],[21,"Tideon","tideon",""],[22,"Waveflutter","waveflutter",""],[23,"Azurion","azurion",""]]},{"src":"td","title":"Tatadex #5","meta":"Khiêu Chiến Trùm · Tatadex","cells":[[2,"Serrabloom","serrabloom",""],[5,"Frugagon","frugagon",""],[6,"Rockwu","rockwu",""],[7,"Cactobloom","cactobloom",""],[8,"Firecoil","firecoil",""],[9,"Solaflora","solaflora",""],[10,"Pearpair","pearpair",""],[11,"Cheerlet","cheerlet",""],[12,"Cluckeroo","cluckeroo",""],[13,"Funglet","funglet",""],[14,"Tikowl","tikowl",""],[16,"Tideon","tideon",""],[17,"Waveflutter","waveflutter",""],[18,"Azurion","azurion",""],[22,"Capobeetle","capobeetle",""]]}],"tipsy-zobo":[{"src":"cf","title":"Độ khó 67","meta":"Lv.490 · Boomking · 10/11/2026","cells":[[0,"Boldclaw","boldclaw","T2"],[1,"Clawzor","clawzor","T2"],[2,"Ospisces","ospisces","T2"],[3,"Electroar","electroar","T2"],[4,"Swaystroll","swaystroll","T2"],[5,"Solaflora","solaflora","T3"],[6,"Firecoil","firecoil","T2"],[7,"Frostique","frostique","T3"],[8,"Cheerspring","cheerspring","T3"],[11,"Sonarbat","sonarbat","T3"],[12,"Tideon","tideon","T3"],[13,"Waveflutter","waveflutter","T3"],[14,"Ignisnap","ignisnap","T2"],[17,"Sealoon","sealoon","T2"],[22,"Blubbles","blubbles","T2"]]},{"src":"cf","title":"Độ khó 85 · 93%","meta":"Lv.630 · Dis · 22/7/2026","cells":[[0,"Boldclaw","boldclaw","T2"],[1,"Dreadclaw","dreadclaw","T3"],[2,"Ospisces","ospisces","T2"],[3,"Blitzmane","blitzmane","T3"],[4,"Waddledo","waddledo","T1"],[6,"Charflutter","charflutter","T3"],[7,"Yawnelly","yawnelly","T2"],[8,"Cheerspring","cheerspring","T3"],[10,"Capypapa","capypapa","T2"],[11,"Hyphoria","hyphoria","T3"],[12,"Tideon","tideon","T3"],[13,"Waveflutter","waveflutter","T3"],[14,"Azurion","azurion","T3"],[17,"Seaswirl","seaswirl","T3"],[22,"Frostique","frostique","T3"]]},{"src":"cf","title":"Vô tận · 130.02M","meta":"Lv.1291 · Dis · 20/9/2026","cells":[[0,"Morphanessa","morphanessa","T4"],[1,"Cribking","cribking","T4"],[2,"Armorjaw","armorjaw","T3"],[3,"Blitzmane","blitzmane","T3"],[4,"Embertail","embertail","T2"],[6,"Charflutter","charflutter","T3"],[7,"Capypapa","capypapa","T2"],[8,"Cheerspring","cheerspring","T3"],[9,"Nimbuzzy","nimbuzzy","T2"],[11,"Hyphoria","hyphoria","T3"],[12,"Frostique","frostique","T3"],[13,"Rockong","rockong","T4"],[14,"Sonarbat","sonarbat","T3"],[17,"Silversear","silversear","T3"],[22,"Haplysia","haplysia","T4"]]},{"src":"td","title":"Tatadex #1","meta":"Khiêu Chiến Trùm · Tatadex","cells":[[0,"Shellshy","shellshy",""],[1,"Cribking","cribking",""],[2,"Armorjaw","armorjaw",""],[3,"Blitzmane","blitzmane",""],[4,"Waddledo","waddledo",""],[5,"Solaflora","solaflora",""],[6,"Hyphoria","hyphoria",""],[7,"Frostique","frostique",""],[8,"Cheerspring","cheerspring",""],[11,"Sonarbat","sonarbat",""],[12,"Tideon","tideon",""],[13,"Waveflutter","waveflutter",""],[14,"Azurion","azurion",""],[17,"Seaswirl","seaswirl",""],[22,"Aquariel","aquariel",""]]},{"src":"td","title":"Tatadex #2","meta":"Khiêu Chiến Trùm · Tatadex","cells":[[0,"Blitzmane","blitzmane",""],[1,"Dreadclaw","dreadclaw",""],[2,"Armorjaw","armorjaw",""],[3,"Boldclaw","boldclaw",""],[4,"Swaystroll","swaystroll",""],[5,"Frostique","frostique",""],[6,"Charflutter","charflutter",""],[7,"Waveflutter","waveflutter",""],[8,"Cheerspring","cheerspring",""],[9,"Dazopus","dazopus",""],[11,"Sealoon","sealoon",""],[12,"Tideon","tideon",""],[13,"Yawnelly","yawnelly",""],[17,"Capypapa","capypapa",""],[22,"Aquariel","aquariel",""]]},{"src":"td","title":"Tatadex #3","meta":"Khiêu Chiến Trùm · Tatadex","cells":[[0,"Swaystroll","swaystroll",""],[1,"Dreadclaw","dreadclaw",""],[2,"Ospisces","ospisces",""],[3,"Blitzmane","blitzmane",""],[6,"Charflutter","charflutter",""],[7,"Capypapa","capypapa",""],[8,"Cheerspring","cheerspring",""],[10,"Sonarbat","sonarbat",""],[11,"Hyphoria","hyphoria",""],[12,"Tideon","tideon",""],[13,"Waveflutter","waveflutter",""],[14,"Seaswirl","seaswirl",""],[17,"Silversear","silversear",""],[18,"Solaflora","solaflora",""],[22,"Frostique","frostique",""]]},{"src":"td","title":"Tatadex #4","meta":"Khiêu Chiến Trùm · Tatadex","cells":[[0,"Swaystroll","swaystroll",""],[1,"Dreadclaw","dreadclaw",""],[2,"Armorjaw","armorjaw",""],[3,"Cheerspring","cheerspring",""],[4,"Polarpaw","polarpaw",""],[5,"Boldclaw","boldclaw",""],[6,"Charflutter","charflutter",""],[7,"Tideon","tideon",""],[8,"Waveflutter","waveflutter",""],[9,"Blitzmane","blitzmane",""],[11,"Hyphoria","hyphoria",""],[12,"Sealoon","sealoon",""],[17,"Frostique","frostique",""],[18,"Aquariel","aquariel",""],[22,"Capypapa","capypapa",""]]},{"src":"td","title":"Tatadex #5","meta":"Khiêu Chiến Trùm · Tatadex","cells":[[0,"Swaystroll","swaystroll",""],[1,"Dreadclaw","dreadclaw",""],[2,"Ospisces","ospisces",""],[3,"Blitzmane","blitzmane",""],[4,"Boldclaw","boldclaw",""],[6,"Charflutter","charflutter",""],[7,"Capypapa","capypapa",""],[8,"Cheerspring","cheerspring",""],[10,"Sonarbat","sonarbat",""],[11,"Hyphoria","hyphoria",""],[12,"Tideon","tideon",""],[13,"Waveflutter","waveflutter",""],[14,"Azurion","azurion",""],[17,"Seaswirl","seaswirl",""],[22,"Frostique","frostique",""]]}]},"dojo":{"fire":[{"src":"cf","floor":1,"range":"1-1 – 1-10","stages":["1-1","1-2","1-3","1-4","1-5","1-6","1-7","1-8","1-9","1-10"],"meta":"Cập nhật 26/9/2026","cells":[[0,"Poakie","poakie","T1"],[2,"Ashlarva","ashlarva","T1"],[4,"Tindercub","tindercub","T1"],[10,"Embertail","embertail","T2"],[11,"Scorchwing","scorchwing","T2"]]},{"src":"cf","floor":2,"range":"2-1 – 2-4","stages":["2-1","2-2","2-3","2-4"],"meta":"Cập nhật 12/9/2026","cells":[[0,"Sizzribb","sizzribb","T2"],[3,"Tindercub","tindercub","T1"],[5,"Pyroprawn","pyroprawn","T2"],[8,"Azurion","azurion","T3"],[10,"Firefox","firefox","T2"]]},{"src":"cf","floor":2,"range":"2-5","stages":["2-5"],"meta":"Cập nhật 12/9/2026","cells":[[0,"Tindercub","tindercub","T1"],[1,"Sizzribb","sizzribb","T2"],[4,"Pyroprawn","pyroprawn","T2"],[7,"Azurion","azurion","T3"],[10,"Firefox","firefox","T2"]]},{"src":"cf","floor":2,"range":"2-6 – 2-9","stages":["2-6","2-7","2-8","2-9"],"meta":"Cập nhật 12/9/2026","cells":[[0,"Sizzribb","sizzribb","T2"],[2,"Pyropup","pyropup","T1"],[5,"Firefox","firefox","T2"],[8,"Pyroprawn","pyroprawn","T2"],[11,"Azurion","azurion","T3"]]},{"src":"cf","floor":2,"range":"2-10","stages":["2-10"],"meta":"Cập nhật 12/9/2026","cells":[[0,"Sizzribb","sizzribb","T2"],[2,"Pyropup","pyropup","T1"],[3,"Azurion","azurion","T3"],[4,"Tindercub","tindercub","T1"],[6,"Pyroprawn","pyroprawn","T2"]]},{"src":"cf","floor":3,"range":"3-1 – 3-9","stages":["3-1","3-2","3-3","3-4","3-5","3-6","3-7","3-8","3-9"],"meta":"Cập nhật 3/10/2026","cells":[[0,"Firecoil","firecoil","T2"],[1,"Pyrohound","pyrohound","T2"],[2,"Tindercub","tindercub","T1"],[7,"Azurion","azurion","T3"],[8,"Firefox","firefox","T2"]]},{"src":"cf","floor":3,"range":"3-10","stages":["3-10"],"meta":"Cập nhật 3/10/2026","cells":[[0,"Firecoil","firecoil","T2"],[1,"Pyrohound","pyrohound","T2"],[5,"Tindercub","tindercub","T1"],[8,"Firefox","firefox","T2"],[11,"Azurion","azurion","T3"]]},{"src":"cf","floor":4,"range":"4-1 – 4-10","stages":["4-1","4-2","4-3","4-4","4-5","4-6","4-7","4-8","4-9","4-10"],"meta":"Cập nhật 22/10/2026","cells":[[0,"Hellhound","hellhound","T3"],[1,"Charflutter","charflutter","T3"],[3,"Firefox","firefox","T2"],[4,"Azurion","azurion","T3"],[5,"Kitjitsu","kitjitsu","T2"]]},{"src":"cf","floor":5,"range":"5-1","stages":["5-1"],"meta":"Cập nhật 16/10/2026","cells":[[1,"Pyrohound","pyrohound","T2"],[4,"Taiglow","taiglow","T3"],[6,"Hothog","hothog","T3"],[7,"Flarevix","flarevix","T3"],[8,"Pyroclobster","pyroclobster","T3"]]},{"src":"cf","floor":5,"range":"5-2","stages":["5-2"],"meta":"Cập nhật 16/10/2026","cells":[[0,"Taiglow","taiglow","T3"],[2,"Pyrohound","pyrohound","T2"],[6,"Hothog","hothog","T3"],[7,"Flarevix","flarevix","T3"],[8,"Pyroclobster","pyroclobster","T3"]]},{"src":"cf","floor":5,"range":"5-3, 5-10","stages":["5-3","5-10"],"meta":"Cập nhật 16/10/2026","cells":[[0,"Pyrohound","pyrohound","T2"],[1,"Charflutter","charflutter","T3"],[2,"Taiglow","taiglow","T3"],[4,"Hothog","hothog","T3"],[7,"Pyroclobster","pyroclobster","T3"]]},{"src":"cf","floor":5,"range":"5-4","stages":["5-4"],"meta":"Cập nhật 16/10/2026","cells":[[0,"Sizzribb","sizzribb","T2"],[1,"Charflutter","charflutter","T3"],[2,"Taiglow","taiglow","T3"],[6,"Azurion","azurion","T3"],[8,"Pyroclobster","pyroclobster","T3"]]},{"src":"cf","floor":5,"range":"5-5","stages":["5-5"],"meta":"Cập nhật 16/10/2026","cells":[[0,"Sizzribb","sizzribb","T2"],[1,"Charflutter","charflutter","T3"],[2,"Taiglow","taiglow","T3"],[6,"Flarevix","flarevix","T3"],[8,"Pyroclobster","pyroclobster","T3"]]},{"src":"cf","floor":5,"range":"5-6","stages":["5-6"],"meta":"Cập nhật 16/10/2026","cells":[[0,"Sizzribb","sizzribb","T2"],[1,"Charflutter","charflutter","T3"],[2,"Taiglow","taiglow","T3"],[4,"Hothog","hothog","T3"],[7,"Pyroclobster","pyroclobster","T3"]]},{"src":"cf","floor":5,"range":"5-7","stages":["5-7"],"meta":"Cập nhật 16/10/2026","cells":[[1,"Charflutter","charflutter","T3"],[3,"Taiglow","taiglow","T3"],[8,"Flarevix","flarevix","T3"],[10,"Azurion","azurion","T3"],[11,"Pyroclobster","pyroclobster","T3"]]},{"src":"cf","floor":5,"range":"5-8","stages":["5-8"],"meta":"Cập nhật 16/10/2026","cells":[[1,"Charflutter","charflutter","T3"],[5,"Taiglow","taiglow","T3"],[6,"Flarevix","flarevix","T3"],[9,"Pyroclobster","pyroclobster","T3"],[10,"Azurion","azurion","T3"]]},{"src":"cf","floor":5,"range":"5-9","stages":["5-9"],"meta":"Cập nhật 16/10/2026","cells":[[0,"Charflutter","charflutter","T3"],[2,"Taiglow","taiglow","T3"],[6,"Pyroclobster","pyroclobster","T3"],[7,"Hothog","hothog","T3"],[8,"Flarevix","flarevix","T3"]]},{"src":"cf","floor":6,"range":"6-1 – 6-6","stages":["6-1","6-2","6-3","6-4","6-5","6-6"],"meta":"Cập nhật 21/10/2026","cells":[[0,"Lickflicker","lickflicker","T3"],[1,"Pyrodaemon","pyrodaemon","T4"],[3,"Charflutter","charflutter","T3"],[6,"Azurion","azurion","T3"],[9,"Pyroclobster","pyroclobster","T3"]]},{"src":"cf","floor":6,"range":"6-7 – 6-9","stages":["6-7","6-8","6-9"],"meta":"Cập nhật 21/10/2026","cells":[[0,"Lickflicker","lickflicker","T3"],[1,"Pyrodaemon","pyrodaemon","T4"],[3,"Charflutter","charflutter","T3"],[6,"Pyroclobster","pyroclobster","T3"],[9,"Flarevix","flarevix","T3"]]},{"src":"cf","floor":6,"range":"6-10","stages":["6-10"],"meta":"Cập nhật 21/10/2026","cells":[[1,"Pyrodaemon","pyrodaemon","T4"],[2,"Lickflicker","lickflicker","T3"],[5,"Charflutter","charflutter","T3"],[6,"Pyroclobster","pyroclobster","T3"],[7,"Flarevix","flarevix","T3"]]},{"src":"cf","floor":7,"range":"7-1 – 7-10","stages":["7-1","7-2","7-3","7-4","7-5","7-6","7-7","7-8","7-9","7-10"],"meta":"Cập nhật 9/11/2026","cells":[[2,"Charflutter","charflutter","T3"],[4,"Pyrodaemon","pyrodaemon","T4"],[7,"Kitjitsu","kitjitsu","T2"],[8,"Azurion","azurion","T3"],[9,"Phantifox","phantifox","T4"]]},{"src":"td","floor":1,"range":"1-1 – 1-10","stages":["1-1","1-2","1-3","1-4","1-5","1-6","1-7","1-8","1-9","1-10"],"meta":"Tatadex · Võ đường Tầng 1","cells":[[0,"Poakie","poakie",""],[2,"Ashlarva","ashlarva",""],[4,"Tindercub","tindercub",""],[10,"Embertail","embertail",""],[11,"Scorchwing","scorchwing",""]]},{"src":"td","floor":1,"range":"1-1","stages":["1-1"],"meta":"Tatadex · Võ đường Tầng 1","cells":[[1,"Pyrohound","pyrohound",""],[2,"Firecoil","firecoil",""],[3,"Pyroprawn","pyroprawn",""],[10,"Azurion","azurion",""],[11,"Flametail","flametail",""]]},{"src":"td","floor":1,"range":"1-2","stages":["1-2"],"meta":"Tatadex · Võ đường Tầng 1","cells":[[1,"Pyropup","pyropup",""],[2,"Ashlarva","ashlarva",""],[5,"Tindercub","tindercub",""],[9,"Fumekit","fumekit",""],[10,"Ignisnap","ignisnap",""]]},{"src":"td","floor":1,"range":"1-2","stages":["1-2"],"meta":"Tatadex · Võ đường Tầng 1","cells":[[2,"Firecoil","firecoil",""],[4,"Pyroprawn","pyroprawn",""],[9,"Embertail","embertail",""],[10,"Azurion","azurion",""],[11,"Flametail","flametail",""]]},{"src":"td","floor":1,"range":"1-3 – 1-6","stages":["1-3","1-4","1-5","1-6"],"meta":"Tatadex · Võ đường Tầng 1","cells":[[1,"Pyropup","pyropup",""],[2,"Ashlarva","ashlarva",""],[5,"Tindercub","tindercub",""],[10,"Ignisnap","ignisnap",""],[11,"Embertail","embertail",""]]},{"src":"td","floor":1,"range":"1-7, 1-8","stages":["1-7","1-8"],"meta":"Tatadex · Võ đường Tầng 1","cells":[[0,"Ashlarva","ashlarva",""],[1,"Pyropup","pyropup",""],[3,"Tindercub","tindercub",""],[9,"Ignisnap","ignisnap",""],[10,"Embertail","embertail",""]]},{"src":"td","floor":1,"range":"1-9","stages":["1-9"],"meta":"Tatadex · Võ đường Tầng 1","cells":[[0,"Tindercub","tindercub",""],[1,"Ashlarva","ashlarva",""],[2,"Pyropup","pyropup",""],[9,"Embertail","embertail",""],[11,"Ignisnap","ignisnap",""]]},{"src":"td","floor":1,"range":"1-10","stages":["1-10"],"meta":"Tatadex · Võ đường Tầng 1","cells":[[1,"Pyropup","pyropup",""],[2,"Ashlarva","ashlarva",""],[3,"Ignisnap","ignisnap",""],[5,"Tindercub","tindercub",""],[6,"Embertail","embertail",""]]}],"water":[{"src":"cf","floor":1,"range":"1-1 – 1-10","stages":["1-1","1-2","1-3","1-4","1-5","1-6","1-7","1-8","1-9","1-10"],"meta":"Cập nhật 26/9/2026","cells":[[0,"Skinklet","skinklet","T1"],[1,"Boldclaw","boldclaw","T2"],[2,"Waddledo","waddledo","T1"],[3,"Maskfry","maskfry","T1"],[11,"Capypapa","capypapa","T2"]]},{"src":"cf","floor":2,"range":"2-1 – 2-2","stages":["2-1","2-2"],"meta":"Cập nhật 23/9/2026","cells":[[0,"Cribbler","cribbler","T1"],[1,"Skinklet","skinklet","T1"],[2,"Swaystroll","swaystroll","T2"],[3,"Maskfry","maskfry","T1"],[8,"Frostpaw","frostpaw","T2"]]},{"src":"cf","floor":2,"range":"2-3 – 2-4","stages":["2-3","2-4"],"meta":"Cập nhật 23/9/2026","cells":[[0,"Cribbler","cribbler","T1"],[1,"Skinklet","skinklet","T1"],[2,"Swaystroll","swaystroll","T2"],[3,"Maskfry","maskfry","T1"],[6,"Frostpaw","frostpaw","T2"]]},{"src":"cf","floor":2,"range":"2-5 – 2-7","stages":["2-5","2-6","2-7"],"meta":"Cập nhật 23/9/2026","cells":[[1,"Swaystroll","swaystroll","T2"],[2,"Skinklet","skinklet","T1"],[4,"Cribbler","cribbler","T1"],[8,"Frostpaw","frostpaw","T2"],[9,"Maskfry","maskfry","T1"]]},{"src":"cf","floor":2,"range":"2-8","stages":["2-8"],"meta":"Cập nhật 23/9/2026","cells":[[0,"Skinklet","skinklet","T1"],[1,"Swaystroll","swaystroll","T2"],[4,"Cribbler","cribbler","T1"],[5,"Maskfry","maskfry","T1"],[10,"Frostpaw","frostpaw","T2"]]},{"src":"cf","floor":2,"range":"2-9 – 2-10","stages":["2-9","2-10"],"meta":"Cập nhật 23/9/2026","cells":[[0,"Cribbler","cribbler","T1"],[1,"Skinklet","skinklet","T1"],[2,"Swaystroll","swaystroll","T2"],[3,"Maskfry","maskfry","T1"],[7,"Frostpaw","frostpaw","T2"]]},{"src":"cf","floor":3,"range":"3-1","stages":["3-1"],"meta":"Cập nhật 23/9/2026","cells":[[0,"Swaystroll","swaystroll","T2"],[1,"Boldclaw","boldclaw","T2"],[2,"Skinklet","skinklet","T1"],[4,"Maskfry","maskfry","T1"],[8,"Frostique","frostique","T3"]]},{"src":"cf","floor":3,"range":"3-2","stages":["3-2"],"meta":"Cập nhật 23/9/2026","cells":[[1,"Swaystroll","swaystroll","T2"],[4,"Capypapa","capypapa","T2"],[5,"Maskfry","maskfry","T1"],[6,"Skinklet","skinklet","T1"],[7,"Frostique","frostique","T3"]]},{"src":"cf","floor":3,"range":"3-3 – 3-4","stages":["3-3","3-4"],"meta":"Cập nhật 23/9/2026","cells":[[1,"Swaystroll","swaystroll","T2"],[6,"Skinklet","skinklet","T1"],[7,"Frostique","frostique","T3"],[8,"Maskfry","maskfry","T1"],[10,"Capypapa","capypapa","T2"]]},{"src":"cf","floor":3,"range":"3-5","stages":["3-5"],"meta":"Cập nhật 23/9/2026","cells":[[0,"Skinklet","skinklet","T1"],[4,"Frostique","frostique","T3"],[5,"Swaystroll","swaystroll","T2"],[8,"Boldclaw","boldclaw","T2"],[9,"Maskfry","maskfry","T1"]]},{"src":"cf","floor":3,"range":"3-6","stages":["3-6"],"meta":"Cập nhật 23/9/2026","cells":[[0,"Skinklet","skinklet","T1"],[5,"Swaystroll","swaystroll","T2"],[8,"Boldclaw","boldclaw","T2"],[9,"Maskfry","maskfry","T1"],[10,"Frostique","frostique","T3"]]},{"src":"cf","floor":3,"range":"3-7 – 3-10","stages":["3-7","3-8","3-9","3-10"],"meta":"Cập nhật 23/9/2026","cells":[[1,"Skinklet","skinklet","T1"],[2,"Swaystroll","swaystroll","T2"],[8,"Boldclaw","boldclaw","T2"],[10,"Frostique","frostique","T3"],[11,"Maskfry","maskfry","T1"]]},{"src":"cf","floor":4,"range":"4-1 – 4-10","stages":["4-1","4-2","4-3","4-4","4-5","4-6","4-7","4-8","4-9","4-10"],"meta":"Cập nhật 22/9/2026","cells":[[1,"Clawzor","clawzor","T2"],[2,"Polarpaw","polarpaw","T2"],[9,"Frostique","frostique","T3"],[10,"Waveflutter","waveflutter","T3"],[11,"Tideon","tideon","T3"]]},{"src":"cf","floor":5,"range":"5-1","stages":["5-1"],"meta":"Cập nhật 21/10/2026","cells":[[0,"Skinkoon","skinkoon","T2"],[2,"Swaystroll","swaystroll","T2"],[9,"Tideon","tideon","T3"],[10,"Waveflutter","waveflutter","T3"],[11,"Frostique","frostique","T3"]]},{"src":"cf","floor":5,"range":"5-2 – 5-10","stages":["5-2","5-3","5-4","5-5","5-6","5-7","5-8","5-9","5-10"],"meta":"Cập nhật 21/10/2026","cells":[[4,"Dreadclaw","dreadclaw","T3"],[5,"Swaystroll","swaystroll","T2"],[9,"Seaswirl","seaswirl","T3"],[10,"Waveflutter","waveflutter","T3"],[11,"Frostique","frostique","T3"]]},{"src":"cf","floor":6,"range":"6-1 – 6-2","stages":["6-1","6-2"],"meta":"Cập nhật 21/10/2026","cells":[[4,"Cribking","cribking","T4"],[5,"Swaystroll","swaystroll","T2"],[9,"Seaswirl","seaswirl","T3"],[10,"Waveflutter","waveflutter","T3"],[11,"Frostique","frostique","T3"]]},{"src":"cf","floor":6,"range":"6-3 – 6-4","stages":["6-3","6-4"],"meta":"Cập nhật 21/10/2026","cells":[[3,"Cribking","cribking","T4"],[4,"Swaystroll","swaystroll","T2"],[9,"Frostique","frostique","T3"],[10,"Waveflutter","waveflutter","T3"],[11,"Seaswirl","seaswirl","T3"]]},{"src":"cf","floor":6,"range":"6-5 – 6-7","stages":["6-5","6-6","6-7"],"meta":"Cập nhật 21/10/2026","cells":[[3,"Cribking","cribking","T4"],[4,"Swaystroll","swaystroll","T2"],[6,"Seaswirl","seaswirl","T3"],[9,"Aquariel","aquariel","T3"],[10,"Frostique","frostique","T3"]]},{"src":"cf","floor":6,"range":"6-8","stages":["6-8"],"meta":"Cập nhật 21/10/2026","cells":[[4,"Cribking","cribking","T4"],[5,"Armorjaw","armorjaw","T3"],[7,"Capypapa","capypapa","T2"],[8,"Frostique","frostique","T3"],[10,"Aquariel","aquariel","T3"]]},{"src":"cf","floor":6,"range":"6-9 – 6-10","stages":["6-9","6-10"],"meta":"Cập nhật 21/10/2026","cells":[[3,"Cribking","cribking","T4"],[6,"Frostique","frostique","T3"],[7,"Waveflutter","waveflutter","T3"],[8,"Seaswirl","seaswirl","T3"],[9,"Capypapa","capypapa","T2"]]},{"src":"cf","floor":7,"range":"7-1 – 7-10","stages":["7-1","7-2","7-3","7-4","7-5","7-6","7-7","7-8","7-9","7-10"],"meta":"Cập nhật 16/11/2026","cells":[[0,"Cribking","cribking","T4"],[1,"Boldclaw","boldclaw","T2"],[6,"Seaswirl","seaswirl","T3"],[7,"Morphanessa","morphanessa","T4"],[8,"Frostluna","frostluna:glitter","T4"]]},{"src":"td","floor":1,"range":"1-1 – 1-10","stages":["1-1","1-2","1-3","1-4","1-5","1-6","1-7","1-8","1-9","1-10"],"meta":"Tatadex · Võ đường Tầng 1","cells":[[0,"Skinklet","skinklet",""],[1,"Boldclaw","boldclaw",""],[2,"Waddledo","waddledo",""],[3,"Maskfry","maskfry",""],[11,"Capypapa","capypapa",""]]},{"src":"td","floor":1,"range":"1-1","stages":["1-1"],"meta":"Tatadex · Võ đường Tầng 1","cells":[[1,"Skinklet","skinklet",""],[2,"Shellshy","shellshy",""],[9,"Sealing","sealing",""],[10,"Frostpaw","frostpaw",""],[11,"Droppit","droppit",""]]},{"src":"td","floor":1,"range":"1-2 – 1-8","stages":["1-2","1-3","1-4","1-5","1-6","1-7","1-8"],"meta":"Tatadex · Võ đường Tầng 1","cells":[[3,"Shellshy","shellshy",""],[4,"Skinklet","skinklet",""],[6,"Sealing","sealing",""],[9,"Frostpaw","frostpaw",""],[10,"Lullely","lullely",""]]},{"src":"td","floor":1,"range":"1-9","stages":["1-9"],"meta":"Tatadex · Võ đường Tầng 1","cells":[[3,"Shellshy","shellshy",""],[5,"Skinklet","skinklet",""],[6,"Lullely","lullely",""],[9,"Frostpaw","frostpaw",""],[10,"Sealing","sealing",""]]},{"src":"td","floor":1,"range":"1-10","stages":["1-10"],"meta":"Tatadex · Võ đường Tầng 1","cells":[[3,"Skinklet","skinklet",""],[6,"Sealing","sealing",""],[9,"Lullely","lullely",""],[10,"Frostpaw","frostpaw",""],[11,"Capypapa","capypapa",""]]}],"grass":[{"src":"cf","floor":1,"range":"1-1 – 1-10","stages":["1-1","1-2","1-3","1-4","1-5","1-6","1-7","1-8","1-9","1-10"],"meta":"Cập nhật 26/9/2026","cells":[[1,"Manteeny","manteeny","T1"],[2,"Pearpair","pearpair","T2"],[3,"Cactobud","cactobud","T1"],[10,"Frugatoad","frugatoad","T2"],[11,"Cluckeroo","cluckeroo","T2"]]},{"src":"cf","floor":2,"range":"2-1 – 2-10","stages":["2-1","2-2","2-3","2-4","2-5","2-6","2-7","2-8","2-9","2-10"],"meta":"Cập nhật 24/10/2026","cells":[[0,"Pearpair","pearpair","T2"],[1,"Stalkerix","stalkerix","T2"],[2,"Jarachnid","jarachnid","T2"],[7,"Frugagon","frugagon","T3"],[8,"Cluckeroo","cluckeroo","T2"]]},{"src":"cf","floor":3,"range":"3-1 – 3-10","stages":["3-1","3-2","3-3","3-4","3-5","3-6","3-7","3-8","3-9","3-10"],"meta":"Cập nhật 27/9/2026","cells":[[0,"Pearpair","pearpair","T2"],[1,"Stalkerix","stalkerix","T2"],[3,"Snapshade","snapshade","T2"],[6,"Cluckeroo","cluckeroo","T2"],[9,"Frugagon","frugagon","T3"]]},{"src":"cf","floor":4,"range":"4-1 – 4-10","stages":["4-1","4-2","4-3","4-4","4-5","4-6","4-7","4-8","4-9","4-10"],"meta":"Cập nhật 4/9/2026","cells":[[0,"Terracrawler","terracrawler","T3"],[1,"Frugagon","frugagon","T3"],[2,"Serrabloom","serrabloom","T3"],[5,"Pandarrior","pandarrior","T3"],[10,"Solaflora","solaflora","T3"]]},{"src":"cf","floor":5,"range":"5-1 – 5-6","stages":["5-1","5-2","5-3","5-4","5-5","5-6"],"meta":"Cập nhật 28/10/2026","cells":[[3,"Frugagon","frugagon","T3"],[4,"Serrabloom","serrabloom","T3"],[6,"Pearpair","pearpair","T2"],[8,"Solaflora","solaflora","T3"],[9,"Pandarrior","pandarrior","T3"]]},{"src":"cf","floor":5,"range":"5-7 – 5-8","stages":["5-7","5-8"],"meta":"Cập nhật 28/10/2026","cells":[[3,"Serrabloom","serrabloom","T3"],[4,"Pearpair","pearpair","T2"],[8,"Hyphoria","hyphoria","T3"],[9,"Pandarrior","pandarrior","T3"],[11,"Solaflora","solaflora","T3"]]},{"src":"cf","floor":5,"range":"5-9","stages":["5-9"],"meta":"Cập nhật 28/10/2026","cells":[[4,"Serrabloom","serrabloom","T3"],[5,"Pearpair","pearpair","T2"],[7,"Chronerva","chronerva","T3"],[8,"Solaflora","solaflora","T3"],[10,"Cluckeroo","cluckeroo","T2"]]},{"src":"cf","floor":5,"range":"5-10","stages":["5-10"],"meta":"Cập nhật 5/10/2026","cells":[[3,"Pearpair","pearpair","T2"],[4,"Snapshade","snapshade","T2"],[5,"Serrabloom","serrabloom","T3"],[7,"Pandarrior","pandarrior","T3"],[9,"Solaflora","solaflora","T3"]]},{"src":"cf","floor":6,"range":"6-1 – 6-8","stages":["6-1","6-2","6-3","6-4","6-5","6-6","6-7","6-8"],"meta":"Cập nhật 6/10/2026","cells":[[4,"Orchitoria","orchitoria","T4"],[5,"Pearpair","pearpair","T2"],[7,"Hyphoria","hyphoria","T3"],[9,"Thornwisp","thornwisp","T3"],[11,"Solaflora","solaflora","T3"]]},{"src":"cf","floor":6,"range":"6-9","stages":["6-9"],"meta":"Cập nhật 6/10/2026","cells":[[4,"Orchitoria","orchitoria","T4"],[5,"Pearpair","pearpair","T2"],[7,"Hyphoria","hyphoria","T3"],[10,"Chronerva","chronerva","T3"],[11,"Solaflora","solaflora","T3"]]},{"src":"cf","floor":6,"range":"6-10","stages":["6-10"],"meta":"Cập nhật 6/10/2026","cells":[[4,"Orchitoria","orchitoria","T4"],[7,"Thornwisp","thornwisp","T3"],[8,"Hyphoria","hyphoria","T3"],[10,"Chronerva","chronerva","T3"],[11,"Solaflora","solaflora","T3"]]},{"src":"cf","floor":7,"range":"7-1 – 7-10","stages":["7-1","7-2","7-3","7-4","7-5","7-6","7-7","7-8","7-9","7-10"],"meta":"Cập nhật 12/11/2026","cells":[[0,"Orchitoria","orchitoria","T4"],[2,"Jarachnid","jarachnid","T2"],[6,"Pandarrior","pandarrior","T3"],[7,"Hypnostrix","hypnostrix","T4"],[8,"Chomperwraith","chomperwraith","T4"]]},{"src":"td","floor":1,"range":"1-1 – 1-10","stages":["1-1","1-2","1-3","1-4","1-5","1-6","1-7","1-8","1-9","1-10"],"meta":"Tatadex · Võ đường Tầng 1","cells":[[1,"Manteeny","manteeny",""],[2,"Pearpair","pearpair",""],[3,"Cactobud","cactobud",""],[10,"Frugatoad","frugatoad",""],[11,"Cluckeroo","cluckeroo",""]]},{"src":"td","floor":1,"range":"1-1 – 1-10","stages":["1-1","1-2","1-3","1-4","1-5","1-6","1-7","1-8","1-9","1-10"],"meta":"Tatadex · Võ đường Tầng 1","cells":[[0,"Pearpair","pearpair",""],[1,"Stalkerix","stalkerix",""],[2,"Sackling","sackling",""],[5,"Goonbug","goonbug",""],[10,"Frugatoad","frugatoad",""]]}],"lightning":[{"src":"cf","floor":1,"range":"1-1 – 1-10","stages":["1-1","1-2","1-3","1-4","1-5","1-6","1-7","1-8","1-9","1-10"],"meta":"Cập nhật 5/10/2026","cells":[[6,"Zapooch","zapooch","T2"],[7,"Cheerling","cheerling","T1"],[8,"Zappur","zappur","T1"],[9,"Voltfawn","voltfawn","T1"],[11,"Zapuni","zapuni","T1"]]},{"src":"cf","floor":2,"range":"2-1 – 2-8, 2-10","stages":["2-1","2-2","2-3","2-4","2-5","2-6","2-7","2-8","2-10"],"meta":"Cập nhật 19/7/2026","cells":[[1,"Electroar","electroar","T2"],[2,"Voltling","voltling","T2"],[4,"Cheerlet","cheerlet","T2"],[7,"Sparkdoe","sparkdoe","T2"],[8,"Surgehoof","surgehoof","T2"]]},{"src":"cf","floor":2,"range":"2-9","stages":["2-9"],"meta":"Cập nhật 19/7/2026","cells":[[1,"Electroar","electroar","T2"],[2,"Voltling","voltling","T2"],[3,"Sparkdoe","sparkdoe","T2"],[4,"Cheerlet","cheerlet","T2"],[8,"Surgehoof","surgehoof","T2"]]},{"src":"cf","floor":3,"range":"3-1","stages":["3-1"],"meta":"Cập nhật 20/9/2026","cells":[[1,"Blitzmane","blitzmane","T3"],[3,"Synthhog","synthhog","T2"],[4,"Cheerlet","cheerlet","T2"],[5,"Sparkdoe","sparkdoe","T2"],[7,"Boltskipper","boltskipper","T2"]]},{"src":"cf","floor":3,"range":"3-2 – 3-4","stages":["3-2","3-3","3-4"],"meta":"Cập nhật 20/9/2026","cells":[[0,"Cheerlet","cheerlet","T2"],[1,"Blitzmane","blitzmane","T3"],[2,"Voltling","voltling","T2"],[5,"Synthhog","synthhog","T2"],[10,"Sparkdoe","sparkdoe","T2"]]},{"src":"cf","floor":3,"range":"3-5 – 3-6","stages":["3-5","3-6"],"meta":"Cập nhật 20/9/2026","cells":[[0,"Zapooch","zapooch","T2"],[1,"Blitzmane","blitzmane","T3"],[2,"Voltling","voltling","T2"],[5,"Synthhog","synthhog","T2"],[10,"Sparkdoe","sparkdoe","T2"]]},{"src":"cf","floor":3,"range":"3-7 – 3-9","stages":["3-7","3-8","3-9"],"meta":"Cập nhật 20/9/2026","cells":[[1,"Blitzmane","blitzmane","T3"],[2,"Voltling","voltling","T2"],[4,"Cheerlet","cheerlet","T2"],[5,"Zapooch","zapooch","T2"],[7,"Sparkdoe","sparkdoe","T2"]]},{"src":"cf","floor":3,"range":"3-10","stages":["3-10"],"meta":"Cập nhật 19/9/2026","cells":[[2,"Cheerlet","cheerlet","T2"],[4,"Sparkdoe","sparkdoe","T2"],[5,"Blitzmane","blitzmane","T3"],[7,"Surgehoof","surgehoof","T2"],[9,"Nimbuzzy","nimbuzzy","T2"]]},{"src":"cf","floor":4,"range":"4-1 – 4-10","stages":["4-1","4-2","4-3","4-4","4-5","4-6","4-7","4-8","4-9","4-10"],"meta":"Cập nhật 20/10/2026","cells":[[0,"Blitzmane","blitzmane","T3"],[2,"Nekowatt","nekowatt","T2"],[3,"Nimbuzzy","nimbuzzy","T2"],[4,"Cheerspring","cheerspring","T3"],[6,"Zapantler","zapantler","T3"]]},{"src":"cf","floor":5,"range":"5-1","stages":["5-1"],"meta":"Cập nhật 22/10/2026","cells":[[0,"Nekowatt","nekowatt","T2"],[1,"Cheerspring","cheerspring","T3"],[2,"Toucanzam","toucanzam","T3"],[3,"Zapantler","zapantler","T3"],[5,"Nimbuzzy","nimbuzzy","T2"]]},{"src":"cf","floor":5,"range":"5-2 – 5-3","stages":["5-2","5-3"],"meta":"Cập nhật 22/10/2026","cells":[[0,"Voltling","voltling","T2"],[1,"Cheerspring","cheerspring","T3"],[2,"Nekowatt","nekowatt","T2"],[6,"Zapantler","zapantler","T3"],[8,"Voltmare","voltmare","T3"]]},{"src":"cf","floor":5,"range":"5-4","stages":["5-4"],"meta":"Cập nhật 22/10/2026","cells":[[0,"Cheerspring","cheerspring","T3"],[1,"Zapooch","zapooch","T2"],[2,"Stormlion","stormlion","T4"],[4,"Nimbuzzy","nimbuzzy","T2"],[5,"Voltmare","voltmare","T3"]]},{"src":"cf","floor":5,"range":"5-5 – 5-6","stages":["5-5","5-6"],"meta":"Cập nhật 22/10/2026","cells":[[0,"Cheerspring","cheerspring","T3"],[1,"Zapooch","zapooch","T2"],[2,"Stormlion","stormlion","T4"],[7,"Nimbuzzy","nimbuzzy","T2"],[8,"Voltmare","voltmare","T3"]]},{"src":"cf","floor":5,"range":"5-7 – 5-8","stages":["5-7","5-8"],"meta":"Cập nhật 22/10/2026","cells":[[0,"Zapooch","zapooch","T2"],[1,"Cheerspring","cheerspring","T3"],[2,"Stormlion","stormlion","T4"],[7,"Zapantler","zapantler","T3"],[8,"Voltmare","voltmare","T3"]]},{"src":"cf","floor":5,"range":"5-9","stages":["5-9"],"meta":"Cập nhật 22/10/2026","cells":[[0,"Cheerspring","cheerspring","T3"],[1,"Stormlion","stormlion","T4"],[2,"Toucanzam","toucanzam","T3"],[3,"Voltmare","voltmare","T3"],[5,"Zapantler","zapantler","T3"]]},{"src":"cf","floor":5,"range":"5-10","stages":["5-10"],"meta":"Cập nhật 22/10/2026","cells":[[0,"Toucanzam","toucanzam","T3"],[1,"Cheerspring","cheerspring","T3"],[2,"Stormlion","stormlion","T4"],[3,"Sonarbat","sonarbat","T3"],[4,"Nimbuzzy","nimbuzzy","T2"]]},{"src":"cf","floor":6,"range":"6-1","stages":["6-1"],"meta":"Cập nhật 12/9/2026","cells":[[0,"Stormlion","stormlion","T4"],[2,"Toucanzam","toucanzam","T3"],[4,"Cheerspring","cheerspring","T3"],[6,"Zapantler","zapantler","T3"],[9,"Voltmare","voltmare","T3"]]},{"src":"cf","floor":6,"range":"6-2","stages":["6-2"],"meta":"Cập nhật 12/9/2026","cells":[[0,"Cheerspring","cheerspring","T3"],[2,"Stormlion","stormlion","T4"],[4,"Sonarbat","sonarbat","T3"],[8,"Voltmare","voltmare","T3"],[10,"Zapantler","zapantler","T3"]]},{"src":"cf","floor":6,"range":"6-3 – 6-4","stages":["6-3","6-4"],"meta":"Cập nhật 12/9/2026","cells":[[0,"Cheerspring","cheerspring","T3"],[2,"Stormlion","stormlion","T4"],[4,"Sonarbat","sonarbat","T3"],[8,"Voltmare","voltmare","T3"],[11,"Zapantler","zapantler","T3"]]},{"src":"cf","floor":6,"range":"6-5","stages":["6-5"],"meta":"Cập nhật 12/9/2026","cells":[[0,"Toucanzam","toucanzam","T3"],[1,"Stormlion","stormlion","T4"],[4,"Cheerspring","cheerspring","T3"],[7,"Voltmare","voltmare","T3"],[10,"Zapantler","zapantler","T3"]]},{"src":"cf","floor":6,"range":"6-6","stages":["6-6"],"meta":"Cập nhật 12/9/2026","cells":[[1,"Stormlion","stormlion","T4"],[2,"Toucanzam","toucanzam","T3"],[4,"Cheerspring","cheerspring","T3"],[6,"Voltmare","voltmare","T3"],[9,"Zapantler","zapantler","T3"]]},{"src":"cf","floor":6,"range":"6-7","stages":["6-7"],"meta":"Cập nhật 12/9/2026","cells":[[0,"Stormlion","stormlion","T4"],[2,"Sonarbat","sonarbat","T3"],[3,"Voltmare","voltmare","T3"],[4,"Cheerspring","cheerspring","T3"],[6,"Zapantler","zapantler","T3"]]},{"src":"cf","floor":6,"range":"6-8","stages":["6-8"],"meta":"Cập nhật 12/9/2026","cells":[[2,"Sonarbat","sonarbat","T3"],[3,"Stormlion","stormlion","T4"],[4,"Cheerspring","cheerspring","T3"],[7,"Zapantler","zapantler","T3"],[8,"Voltmare","voltmare","T3"]]},{"src":"cf","floor":6,"range":"6-9","stages":["6-9"],"meta":"Cập nhật 12/9/2026","cells":[[2,"Zapooch","zapooch","T2"],[3,"Stormlion","stormlion","T4"],[4,"Cheerspring","cheerspring","T3"],[7,"Zapantler","zapantler","T3"],[8,"Voltmare","voltmare","T3"]]},{"src":"cf","floor":6,"range":"6-10","stages":["6-10"],"meta":"Cập nhật 12/9/2026","cells":[[2,"Stormlion","stormlion","T4"],[3,"Sonarbat","sonarbat","T3"],[4,"Cheerspring","cheerspring","T3"],[6,"Zapantler","zapantler","T3"],[11,"Boltskipper","boltskipper","T2"]]},{"src":"cf","floor":7,"range":"7-1 – 7-10","stages":["7-1","7-2","7-3","7-4","7-5","7-6","7-7","7-8","7-9","7-10"],"meta":"Cập nhật 22/10/2026","cells":[[0,"Voltverine","voltverine","T3"],[2,"Stormlion","stormlion","T4"],[4,"Cheerstella","cheerstella","T4"],[6,"Boltallion","boltallion","T4"],[7,"Zapantler","zapantler","T3"]]},{"src":"td","floor":1,"range":"1-1 – 1-10","stages":["1-1","1-2","1-3","1-4","1-5","1-6","1-7","1-8","1-9","1-10"],"meta":"Tatadex · Võ đường Tầng 1","cells":[[6,"Zapooch","zapooch",""],[7,"Cheerling","cheerling",""],[8,"Zappur","zappur",""],[9,"Voltfawn","voltfawn",""],[11,"Zapuni","zapuni",""]]},{"src":"td","floor":1,"range":"1-1 – 1-8","stages":["1-1","1-2","1-3","1-4","1-5","1-6","1-7","1-8"],"meta":"Tatadex · Võ đường Tầng 1","cells":[[0,"Sparkeet","sparkeet",""],[1,"Cheerling","cheerling",""],[2,"Voltkit","voltkit",""],[5,"Fluffle","fluffle",""],[10,"Voltfawn","voltfawn",""]]},{"src":"td","floor":1,"range":"1-9","stages":["1-9"],"meta":"Tatadex · Võ đường Tầng 1","cells":[[0,"Sparkeet","sparkeet",""],[1,"Cheerling","cheerling",""],[2,"Voltkit","voltkit",""],[4,"Zapooch","zapooch",""],[10,"Voltfawn","voltfawn",""]]},{"src":"td","floor":1,"range":"1-10","stages":["1-10"],"meta":"Tatadex · Võ đường Tầng 1","cells":[[1,"Voltkit","voltkit",""],[3,"Zapooch","zapooch",""],[4,"Cheerling","cheerling",""],[7,"Fluffle","fluffle",""],[10,"Voltfawn","voltfawn",""]]}],"rock":[{"src":"cf","floor":1,"range":"1-1 – 1-9","stages":["1-1","1-2","1-3","1-4","1-5","1-6","1-7","1-8","1-9"],"meta":"Cập nhật 26/9/2026","cells":[[0,"Lulupo","lulupo","T2"],[2,"Snoozebo","snoozebo","T2"],[9,"Punchimp","punchimp","T1"],[10,"Taptail","taptail","T1"],[11,"Rockhog","rockhog","T2"]]},{"src":"cf","floor":1,"range":"1-10","stages":["1-10"],"meta":"Cập nhật 26/9/2026","cells":[[0,"Punchimp","punchimp","T1"],[1,"Snoozebo","snoozebo","T2"],[2,"Joeyo","joeyo","T1"],[9,"Taptail","taptail","T1"],[11,"Rockhog","rockhog","T2"]]},{"src":"cf","floor":2,"range":"2-1 – 2-2","stages":["2-1","2-2"],"meta":"Cập nhật 24/9/2026","cells":[[0,"Snoozebo","snoozebo","T2"],[1,"Cobbledon","cobbledon","T2"],[5,"Gopher","gopher","T1"],[9,"Shardsnail","shardsnail","T1"],[11,"Rockhog","rockhog","T2"]]},{"src":"cf","floor":2,"range":"2-3 – 2-5","stages":["2-3","2-4","2-5"],"meta":"Cập nhật 24/9/2026","cells":[[0,"Snoozebo","snoozebo","T2"],[1,"Cobbledon","cobbledon","T2"],[4,"Gopher","gopher","T1"],[9,"Shardsnail","shardsnail","T1"],[11,"Rockhog","rockhog","T2"]]},{"src":"cf","floor":2,"range":"2-6","stages":["2-6"],"meta":"Cập nhật 24/9/2026","cells":[[0,"Snoozebo","snoozebo","T2"],[1,"Cobbledon","cobbledon","T2"],[3,"Gopher","gopher","T1"],[6,"Shardsnail","shardsnail","T1"],[8,"Rockhog","rockhog","T2"]]},{"src":"cf","floor":2,"range":"2-7","stages":["2-7"],"meta":"Cập nhật 24/9/2026","cells":[[0,"Drilleroo","drilleroo","T1"],[1,"Snoozebo","snoozebo","T2"],[2,"Cobbledon","cobbledon","T2"],[3,"Rockhog","rockhog","T2"],[6,"Shardsnail","shardsnail","T1"]]},{"src":"cf","floor":2,"range":"2-8","stages":["2-8"],"meta":"Cập nhật 24/9/2026","cells":[[0,"Cobbledon","cobbledon","T2"],[2,"Snoozebo","snoozebo","T2"],[6,"Rockhog","rockhog","T2"],[8,"Gopher","gopher","T1"],[10,"Shardsnail","shardsnail","T1"]]},{"src":"cf","floor":2,"range":"2-9 – 2-10","stages":["2-9","2-10"],"meta":"Cập nhật 24/9/2026","cells":[[0,"Cobbledon","cobbledon","T2"],[1,"Snoozebo","snoozebo","T2"],[3,"Gopher","gopher","T1"],[9,"Rockhog","rockhog","T2"],[11,"Shardsnail","shardsnail","T1"]]},{"src":"cf","floor":3,"range":"3-1 – 3-5","stages":["3-1","3-2","3-3","3-4","3-5"],"meta":"Cập nhật 22/9/2026","cells":[[1,"Cobbledon","cobbledon","T2"],[2,"Turtuff","turtuff","T2"],[5,"Rockwu","rockwu","T3"],[8,"Rattlecoil","rattlecoil","T2"],[11,"Humbleetle","humbleetle","T2"]]},{"src":"cf","floor":3,"range":"3-6 – 3-10","stages":["3-6","3-7","3-8","3-9","3-10"],"meta":"Cập nhật 22/9/2026","cells":[[0,"Rockwu","rockwu","T3"],[1,"Cobbledon","cobbledon","T2"],[3,"Turtuff","turtuff","T2"],[6,"Humbleetle","humbleetle","T2"],[9,"Rattlecoil","rattlecoil","T2"]]},{"src":"cf","floor":4,"range":"4-1 – 4-9","stages":["4-1","4-2","4-3","4-4","4-5","4-6","4-7","4-8","4-9"],"meta":"Cập nhật 4/11/2026","cells":[[0,"Rockshell","rockshell","T3"],[1,"Cobbledon","cobbledon","T2"],[4,"Rizzler","rizzler","T2"],[5,"Rockwu","rockwu","T3"],[7,"Zenscarab","zenscarab","T3"]]},{"src":"cf","floor":4,"range":"4-10","stages":["4-10"],"meta":"Cập nhật 4/11/2026","cells":[[0,"Rockwu","rockwu","T3"],[1,"Cobbledon","cobbledon","T2"],[3,"Rockshell","rockshell","T3"],[6,"Rizzler","rizzler","T2"],[9,"Zenscarab","zenscarab","T3"]]},{"src":"cf","floor":5,"range":"5-1 – 5-2","stages":["5-1","5-2"],"meta":"Cập nhật 5/11/2026","cells":[[4,"Rockzilla","rockzilla","T3"],[5,"Rockshell","rockshell","T3"],[6,"Snoozebo","snoozebo","T2"],[8,"Rockwu","rockwu","T3"],[9,"Zenscarab","zenscarab","T3"]]},{"src":"cf","floor":5,"range":"5-3","stages":["5-3"],"meta":"Cập nhật 5/11/2026","cells":[[3,"Borelord","borelord","T3"],[4,"Rockzilla","rockzilla","T3"],[5,"Rockwu","rockwu","T3"],[7,"Zenscarab","zenscarab","T3"],[8,"Rockshell","rockshell","T3"]]},{"src":"cf","floor":5,"range":"5-4 – 5-6","stages":["5-4","5-5","5-6"],"meta":"Cập nhật 5/11/2026","cells":[[3,"Rockwu","rockwu","T3"],[4,"Rockzilla","rockzilla","T3"],[5,"Borelord","borelord","T3"],[6,"Rockshell","rockshell","T3"],[7,"Zenscarab","zenscarab","T3"]]},{"src":"cf","floor":5,"range":"5-7","stages":["5-7"],"meta":"Cập nhật 5/11/2026","cells":[[1,"Rockzilla","rockzilla","T3"],[4,"Rockwu","rockwu","T3"],[7,"Rockshell","rockshell","T3"],[9,"Clangnaga","clangnaga","T3"],[10,"Zenscarab","zenscarab","T3"]]},{"src":"cf","floor":5,"range":"5-8","stages":["5-8"],"meta":"Cập nhật 5/11/2026","cells":[[3,"Rockwu","rockwu","T3"],[4,"Rockzilla","rockzilla","T3"],[5,"Borelord","borelord","T3"],[8,"Rockshell","rockshell","T3"],[9,"Zenscarab","zenscarab","T3"]]},{"src":"cf","floor":5,"range":"5-9","stages":["5-9"],"meta":"Cập nhật 5/11/2026","cells":[[4,"Rockzilla","rockzilla","T3"],[5,"Borelord","borelord","T3"],[7,"Rockwu","rockwu","T3"],[9,"Zenscarab","zenscarab","T3"],[10,"Rockshell","rockshell","T3"]]},{"src":"cf","floor":5,"range":"5-10","stages":["5-10"],"meta":"Cập nhật 5/11/2026","cells":[[3,"Borelord","borelord","T3"],[4,"Rockwu","rockwu","T3"],[5,"Rockzilla","rockzilla","T3"],[7,"Rockshell","rockshell","T3"],[11,"Zenscarab","zenscarab","T3"]]},{"src":"cf","floor":6,"range":"6-1, 6-3","stages":["6-1","6-3"],"meta":"Cập nhật 5/9/2026","cells":[[0,"Rockzilla","rockzilla","T3"],[2,"Rockong","rockong","T4"],[5,"Rockshell","rockshell","T3"],[8,"Clangnaga","clangnaga","T3"],[11,"Zenscarab","zenscarab","T3"]]},{"src":"cf","floor":6,"range":"6-2","stages":["6-2"],"meta":"Cập nhật 5/9/2026","cells":[[0,"Rockzilla","rockzilla","T3"],[2,"Rockong","rockong","T4"],[4,"Rockshell","rockshell","T3"],[8,"Clangnaga","clangnaga","T3"],[11,"Zenscarab","zenscarab","T3"]]},{"src":"cf","floor":6,"range":"6-4","stages":["6-4"],"meta":"Cập nhật 5/9/2026","cells":[[0,"Rockong","rockong","T4"],[2,"Rockzilla","rockzilla","T3"],[4,"Rockshell","rockshell","T3"],[6,"Clangnaga","clangnaga","T3"],[9,"Zenscarab","zenscarab","T3"]]},{"src":"cf","floor":6,"range":"6-5","stages":["6-5"],"meta":"Cập nhật 5/9/2026","cells":[[0,"Rockong","rockong","T4"],[2,"Rockzilla","rockzilla","T3"],[5,"Rockshell","rockshell","T3"],[8,"Clangnaga","clangnaga","T3"],[11,"Zenscarab","zenscarab","T3"]]},{"src":"cf","floor":6,"range":"6-6 – 6-7","stages":["6-6","6-7"],"meta":"Cập nhật 5/9/2026","cells":[[0,"Rockong","rockong","T4"],[1,"Rockzilla","rockzilla","T3"],[5,"Rockshell","rockshell","T3"],[6,"Clangnaga","clangnaga","T3"],[9,"Zenscarab","zenscarab","T3"]]},{"src":"cf","floor":6,"range":"6-8","stages":["6-8"],"meta":"Cập nhật 5/9/2026","cells":[[0,"Rockzilla","rockzilla","T3"],[1,"Rockong","rockong","T4"],[4,"Rockshell","rockshell","T3"],[7,"Clangnaga","clangnaga","T3"],[9,"Zenscarab","zenscarab","T3"]]},{"src":"cf","floor":6,"range":"6-9","stages":["6-9"],"meta":"Cập nhật 5/9/2026","cells":[[4,"Rockshell","rockshell","T3"],[5,"Rockzilla","rockzilla","T3"],[7,"Rockong","rockong","T4"],[9,"Snoozebo","snoozebo","T2"],[10,"Clangnaga","clangnaga","T3"]]},{"src":"cf","floor":6,"range":"6-10","stages":["6-10"],"meta":"Cập nhật 5/9/2026","cells":[[0,"Rockzilla","rockzilla","T3"],[1,"Snoozebo","snoozebo","T2"],[2,"Rockong","rockong","T4"],[5,"Rockshell","rockshell","T3"],[11,"Clangnaga","clangnaga","T3"]]},{"src":"cf","floor":7,"range":"7-1 – 7-4","stages":["7-1","7-2","7-3","7-4"],"meta":"Cập nhật 30/10/2026","cells":[[1,"Meteorax","meteorax","T4"],[2,"Rockong","rockong","T4"],[4,"Rockshell","rockshell","T3"],[10,"Dharmadder","dharmadder","T4"],[11,"Zenscarab","zenscarab","T3"]]},{"src":"cf","floor":7,"range":"7-5 – 7-6","stages":["7-5","7-6"],"meta":"Cập nhật 30/10/2026","cells":[[0,"Rockong","rockong","T4"],[1,"Meteorax","meteorax","T4"],[3,"Rockshell","rockshell","T3"],[9,"Dharmadder","dharmadder","T4"],[10,"Zenscarab","zenscarab","T3"]]},{"src":"cf","floor":7,"range":"7-7 – 7-8","stages":["7-7","7-8"],"meta":"Cập nhật 30/10/2026","cells":[[0,"Rockong","rockong","T4"],[1,"Meteorax","meteorax","T4"],[4,"Rockshell","rockshell","T3"],[9,"Zenscarab","zenscarab","T3"],[10,"Dharmadder","dharmadder","T4"]]},{"src":"cf","floor":7,"range":"7-9 – 7-10","stages":["7-9","7-10"],"meta":"Cập nhật 30/10/2026","cells":[[0,"Meteorax","meteorax","T4"],[2,"Rockong","rockong","T4"],[3,"Rockshell","rockshell","T3"],[9,"Zenscarab","zenscarab","T3"],[11,"Dharmadder","dharmadder","T4"]]},{"src":"td","floor":1,"range":"1-1 – 1-7","stages":["1-1","1-2","1-3","1-4","1-5","1-6","1-7"],"meta":"Tatadex · Võ đường Tầng 1","cells":[[0,"Snoozebo","snoozebo",""],[2,"Rubblet","rubblet",""],[4,"Drilleroo","drilleroo",""],[9,"Shardsnail","shardsnail",""],[11,"Taptail","taptail",""]]},{"src":"td","floor":1,"range":"1-1, 1-2, 1-4, 1-6, 1-8","stages":["1-1","1-2","1-4","1-6","1-8"],"meta":"Tatadex · Võ đường Tầng 1","cells":[[0,"Gibber","gibber",""],[1,"Snoozebo","snoozebo",""],[2,"Rubblet","rubblet",""],[6,"Rockhog","rockhog",""],[8,"Taptail","taptail",""]]},{"src":"td","floor":1,"range":"1-1 – 1-7","stages":["1-1","1-2","1-3","1-4","1-5","1-6","1-7"],"meta":"Tatadex · Võ đường Tầng 1","cells":[[0,"Drilleroo","drilleroo",""],[1,"Joeyo","joeyo",""],[2,"Momopo","momopo",""],[4,"Gopher","gopher",""],[5,"Punchimp","punchimp",""]]},{"src":"td","floor":1,"range":"1-3, 1-5, 1-7, 1-10","stages":["1-3","1-5","1-7","1-10"],"meta":"Tatadex · Võ đường Tầng 1","cells":[[0,"Rubblet","rubblet",""],[1,"Snoozebo","snoozebo",""],[2,"Gibber","gibber",""],[6,"Rockhog","rockhog",""],[8,"Taptail","taptail",""]]},{"src":"td","floor":1,"range":"1-8","stages":["1-8"],"meta":"Tatadex · Võ đường Tầng 1","cells":[[1,"Snoozebo","snoozebo",""],[2,"Rubblet","rubblet",""],[4,"Drilleroo","drilleroo",""],[9,"Shardsnail","shardsnail",""],[11,"Taptail","taptail",""]]},{"src":"td","floor":1,"range":"1-8 – 1-10","stages":["1-8","1-9","1-10"],"meta":"Tatadex · Võ đường Tầng 1","cells":[[0,"Drilleroo","drilleroo",""],[1,"Joeyo","joeyo",""],[2,"Momopo","momopo",""],[3,"Punchimp","punchimp",""],[4,"Gopher","gopher",""]]},{"src":"td","floor":1,"range":"1-9","stages":["1-9"],"meta":"Tatadex · Võ đường Tầng 1","cells":[[1,"Snoozebo","snoozebo",""],[2,"Rubblet","rubblet",""],[4,"Gibber","gibber",""],[9,"Shardsnail","shardsnail",""],[11,"Taptail","taptail",""]]},{"src":"td","floor":1,"range":"1-9","stages":["1-9"],"meta":"Tatadex · Võ đường Tầng 1","cells":[[0,"Snoozebo","snoozebo",""],[1,"Gibber","gibber",""],[2,"Rubblet","rubblet",""],[6,"Rockhog","rockhog",""],[8,"Taptail","taptail",""]]},{"src":"td","floor":1,"range":"1-10","stages":["1-10"],"meta":"Tatadex · Võ đường Tầng 1","cells":[[0,"Snoozebo","snoozebo",""],[2,"Rubblet","rubblet",""],[6,"Gibber","gibber",""],[9,"Shardsnail","shardsnail",""],[11,"Taptail","taptail",""]]}]}};
+
+    const DOJO_ELEMENTS = [
+      { slug: 'fire',      name: 'Lửa', icon: '🔥', activeCls: 'bg-orange-500/25 border-orange-400 text-orange-200', badgeCls: 'text-orange-300' },
+      { slug: 'water',     name: 'Nước', icon: '💧', activeCls: 'bg-sky-500/25 border-sky-400 text-sky-200',         badgeCls: 'text-sky-300' },
+      { slug: 'grass',     name: 'Cỏ',  icon: '🌿', activeCls: 'bg-emerald-500/25 border-emerald-400 text-emerald-200', badgeCls: 'text-emerald-300' },
+      { slug: 'lightning', name: 'Sét', icon: '⚡', activeCls: 'bg-amber-500/25 border-amber-400 text-amber-200',     badgeCls: 'text-amber-300' },
+      { slug: 'rock',      name: 'Đá',  icon: '🪨', activeCls: 'bg-stone-500/30 border-stone-300 text-stone-100',     badgeCls: 'text-stone-300' }
+    ];
+
+    const TAB_STORAGE_KEY = 'tatadex_launcher_tab_v2';
+
+    // DOM refs — Shared
+    const toast = document.getElementById('toast');
+    const guidePanel = document.getElementById('guidePanel');
+    const guideToggleBtn = document.getElementById('guideToggleBtn');
+    const guideCloseBtn = document.getElementById('guideCloseBtn');
+    const tabBtns = {
+      campaign: document.getElementById('tabBtnCampaign'),
+      boss: document.getElementById('tabBtnBoss'),
+      dojo: document.getElementById('tabBtnDojo')
+    };
+    const panels = {
+      campaign: document.getElementById('panelCampaign'),
+      boss: document.getElementById('panelBoss'),
+      dojo: document.getElementById('panelDojo')
+    };
+
+    // DOM refs — Campaign
     const stageInput = document.getElementById('stageInput');
     const lookupForm = document.getElementById('lookupForm');
     const inputError = document.getElementById('inputError');
@@ -151,16 +341,45 @@
     const copyPrimaryBtn = document.getElementById('copyPrimaryBtn');
     const secondaryLink = document.getElementById('secondaryLink');
     const googleLink = document.getElementById('googleLink');
-    const historyList = document.getElementById('historyList');
-    const clearHistoryBtn = document.getElementById('clearHistoryBtn');
-    const toast = document.getElementById('toast');
-    const guidePanel = document.getElementById('guidePanel');
-    const guideToggleBtn = document.getElementById('guideToggleBtn');
-    const guideCloseBtn = document.getElementById('guideCloseBtn');
+    const campaignLiveTitle = document.getElementById('campaignLiveTitle');
+    const campaignLiveSubtitle = document.getElementById('campaignLiveSubtitle');
+    const campaignLiveStatus = document.getElementById('campaignLiveStatus');
+    const campaignRoundNotice = document.getElementById('campaignRoundNotice');
+    const campaignBoardsGrid = document.getElementById('campaignBoardsGrid');
+    const campaignCompactToggle = document.getElementById('campaignCompactToggle');
+    const campaignStepBtns = document.getElementById('campaignStepBtns');
+    const campaignPrevBtn = document.getElementById('campaignPrevBtn');
+    const campaignNextBtn = document.getElementById('campaignNextBtn');
 
+    // DOM refs — Boss
+    const bossSelector = document.getElementById('bossSelector');
+    const bossBoardsGrid = document.getElementById('bossBoardsGrid');
+    const bossSummaryBar = document.getElementById('bossSummaryBar');
+    const bossTdLink = document.getElementById('bossTdLink');
+    const bossCfLink = document.getElementById('bossCfLink');
+    const bossCompactToggle = document.getElementById('bossCompactToggle');
+
+    // DOM refs — Dojo
+    const dojoElementSelector = document.getElementById('dojoElementSelector');
+    const dojoFloorSelector = document.getElementById('dojoFloorSelector');
+    const dojoStageSelector = document.getElementById('dojoStageSelector');
+    const dojoQuickInput = document.getElementById('dojoQuickInput');
+    const dojoBoardsGrid = document.getElementById('dojoBoardsGrid');
+    const dojoSummaryBar = document.getElementById('dojoSummaryBar');
+    const dojoFloorNotice = document.getElementById('dojoFloorNotice');
+    const dojoTdLink = document.getElementById('dojoTdLink');
+    const dojoCfLink = document.getElementById('dojoCfLink');
+
+    // State
     let currentPrimaryUrl = 'https://critterformations.com/vi/chapter/26/';
-    let currentHistoryLabel = '';
     let toastTimer = null;
+
+    let activeTab = 'campaign';
+    let bossState = { slug: 'dean-zobo', source: 'all', compact: true };
+    let dojoState = { element: 'fire', floor: 1, stage: 0, source: 'all' }; // stage 0 = all in floor
+    let campaignState = { parsed: null, compact: true, reqSeq: 0 };
+    const chapterCache = new Map();
+    let campaignDebounceTimer = null;
 
     function showToast(msg) {
       toast.textContent = msg;
@@ -173,51 +392,163 @@
       }, 1800);
     }
 
-    function loadHistory() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
-      } catch (e) {
-        return [];
-      }
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
-    function saveHistory(items) {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(items.slice(0, 10)));
-      } catch (e) {}
+    // ==================== SHARED BOARD RENDERING & MERGING ====================
+    function boardSignature(cells) {
+      return cells
+        .map(c => `${c[0]}:${String(c[2] || '').toLowerCase()}`)
+        .sort()
+        .join('|');
     }
 
-    function addToHistory(label) {
-      if (!label) return;
-      const prev = loadHistory().filter(x => x !== label);
-      saveHistory([label, ...prev].slice(0, 10));
-      renderHistory();
-    }
-
-    function renderHistory() {
-      const items = loadHistory();
-      if (items.length === 0) {
-        clearHistoryBtn.classList.add('hidden');
-        historyList.innerHTML = '<p class="text-xs text-slate-500">Chưa có lịch sử. Nhập mã màn để bắt đầu.</p>';
-        return;
-      }
-      clearHistoryBtn.classList.remove('hidden');
-      historyList.innerHTML = '';
+    // Merge identical formations across Tatadex & Critter Formations; keep ALL distinct ones
+    function mergeFormations(items) {
+      const map = new Map();
+      const ordered = [];
       items.forEach(item => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'tap-btn px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200';
-        btn.textContent = item;
-        btn.addEventListener('click', () => {
-          stageInput.value = item;
-          updateRoute(item, false);
-        });
-        historyList.appendChild(btn);
+        const sig = boardSignature(item.cells);
+        if (!map.has(sig)) {
+          const entry = {
+            ...item,
+            sources: [item.src],
+            extraTitles: []
+          };
+          map.set(sig, entry);
+          ordered.push(entry);
+        } else {
+          const existing = map.get(sig);
+          if (!existing.sources.includes(item.src)) {
+            existing.sources.push(item.src);
+          }
+          // Prefer cells with tier info (from Critter Formations)
+          const existingHasTier = existing.cells.some(c => c[3]);
+          const newHasTier = item.cells.some(c => c[3]);
+          if (!existingHasTier && newHasTier) {
+            existing.cells = item.cells;
+            existing.title = item.title || existing.title;
+            existing.meta = item.meta || existing.meta;
+          }
+        }
       });
+      return ordered;
     }
 
+    function renderSourceBadge(sources) {
+      if (sources.includes('cf') && sources.includes('td')) {
+        return '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-violet-500/20 text-violet-200 border border-violet-400/40">Trùng cả 2 nguồn</span>';
+      }
+      if (sources.includes('cf')) {
+        return '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/20 text-emerald-200 border border-emerald-400/40">Critter Formations</span>';
+      }
+      return '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-500/20 text-sky-200 border border-sky-400/40">Tatadex</span>';
+    }
+
+    function createBoardElement(cells, cols, rows, options = {}) {
+      const { compact = false, topLabel = '▲ Phía quân địch' } = options;
+      const cellMap = new Map();
+      cells.forEach(c => cellMap.set(c[0], c));
+
+      let startRow = 0;
+      let endRow = rows - 1;
+      if (compact && cells.length > 0) {
+        const occupiedRows = cells.map(c => Math.floor(c[0] / cols));
+        startRow = Math.min(...occupiedRows);
+        endRow = Math.max(...occupiedRows);
+      }
+
+      const wrapper = document.createElement('div');
+      wrapper.className = 'space-y-1.5';
+
+      const dirLabel = document.createElement('div');
+      dirLabel.className = 'flex items-center justify-between text-[10px] font-bold text-slate-400 px-0.5';
+      const rowHint = (compact && (startRow > 0 || endRow < rows - 1))
+        ? `Hàng ${startRow + 1}–${endRow + 1}/${rows}`
+        : `${cols}×${rows}`;
+      dirLabel.innerHTML = `<span>${escapeHtml(topLabel)}</span><span class="text-slate-500">${rowHint} · ${cells.length} Tatari</span>`;
+      wrapper.appendChild(dirLabel);
+
+      const grid = document.createElement('div');
+      grid.className = `board-surface rounded-2xl p-2 grid gap-1.5 ${cols === 3 ? 'grid-cols-3 max-w-[260px] mx-auto' : 'grid-cols-5'}`;
+
+      for (let r = startRow; r <= endRow; r++) {
+        for (let c = 0; c < cols; c++) {
+          const idx = r * cols + c;
+          const cellData = cellMap.get(idx);
+          const cellEl = document.createElement('div');
+          if (!cellData) {
+            cellEl.className = 'board-cell';
+            cellEl.setAttribute('aria-label', `Trống hàng ${r + 1} cột ${c + 1}`);
+          } else {
+            const [, name, slug, tier] = cellData;
+            cellEl.className = 'board-cell occupied';
+            cellEl.title = `${name}${tier ? ' · ' + tier : ''} (H${r + 1}-C${c + 1})`;
+
+            const img = document.createElement('img');
+            img.src = `https://tatadex.site/tatari/${encodeURIComponent(slug)}.webp?v=6`;
+            img.alt = name;
+            img.loading = 'lazy';
+            img.decoding = 'async';
+            img.className = 'w-full h-full object-contain p-0.5';
+            img.addEventListener('error', () => {
+              if (!img.dataset.fallback) {
+                img.dataset.fallback = '1';
+                img.src = `https://critterformations.com/sprites/${encodeURIComponent(slug)}.png`;
+              } else {
+                img.classList.add('hidden');
+              }
+            });
+            cellEl.appendChild(img);
+
+            if (tier) {
+              const badge = document.createElement('span');
+              badge.className = `tier-badge tier-${tier}`;
+              badge.textContent = tier;
+              cellEl.appendChild(badge);
+            }
+
+            const caption = document.createElement('span');
+            caption.className = 'cell-name';
+            caption.textContent = name;
+            cellEl.appendChild(caption);
+          }
+          grid.appendChild(cellEl);
+        }
+      }
+
+      wrapper.appendChild(grid);
+      return wrapper;
+    }
+
+    // ==================== TAB SWITCHING ====================
+    function setActiveTab(tab) {
+      if (!panels[tab]) tab = 'campaign';
+      activeTab = tab;
+      try { localStorage.setItem(TAB_STORAGE_KEY, tab); } catch (e) {}
+
+      Object.keys(panels).forEach(k => {
+        const isActive = k === tab;
+        panels[k].classList.toggle('hidden', !isActive);
+        tabBtns[k].className = isActive
+          ? 'tap-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold text-center bg-sky-400 text-slate-950 shadow-md shadow-sky-500/20'
+          : 'tap-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold text-center bg-slate-900/70 hover:bg-slate-800 text-slate-300';
+      });
+
+      if (tab === 'boss') renderBossView();
+      if (tab === 'dojo') renderDojoView();
+    }
+
+    Object.entries(tabBtns).forEach(([key, btn]) => {
+      btn.addEventListener('click', () => setActiveTab(key));
+    });
+
+    // ==================== TAB 1: CAMPAIGN LOGIC ====================
     function parseQuery(raw) {
       const s = raw.trim().replace(/\s+/g, '');
       const fullMatch = s.match(/^(\d{1,3})-(\d{1,3})$/);
@@ -251,7 +582,6 @@
         return false;
       }
       inputError.classList.add('hidden');
-      currentHistoryLabel = parsed.label;
 
       if (parsed.type === 'chapter') {
         const cfUrl = `https://critterformations.com/vi/chapter/${parsed.chapter}/`;
@@ -262,7 +592,6 @@
         secondaryLink.href = 'https://tatadex.site/vi/campaign';
         secondaryLink.textContent = 'Tatadex Danh sách màn ↗';
         googleLink.href = `https://www.google.com/search?q=${encodeURIComponent(`"Clash of Critters" "Chapter ${parsed.chapter}" OR "Chương ${parsed.chapter}"`)}`;
-        if (record) addToHistory(parsed.label);
         return true;
       }
 
@@ -288,25 +617,330 @@
       }
 
       googleLink.href = `https://www.google.com/search?q=${encodeURIComponent(`"Clash of Critters" "${label}"`)}`;
-      if (record) addToHistory(label);
       return true;
     }
+
+    function expandCampaignRange(rangeText, fallbackChapter) {
+      const stages = new Set();
+      const addRange = (ch, s1, s2) => {
+        const lo = Math.max(1, Math.min(s1, s2));
+        const hi = Math.min(120, Math.max(s1, s2));
+        for (let s = lo; s <= hi; s++) stages.add(`${ch}-${s}`);
+      };
+      const cleaned = String(rangeText || '')
+        .replace(/[\u2012\u2013\u2014\u2015\u2212~→]/g, '–')
+        .replace(/\b(?:to|đến)\b/gi, '–')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      cleaned.split(/[,;/]+/).forEach(rawPart => {
+        const part = rawPart.trim();
+        if (!part) return;
+
+        // Pattern A: 29-10 – 29-19 (or cross-chapter 29-75 – 30-5)
+        let m = part.match(/(\d+)\s*-\s*(\d+)\s*–\s*(\d+)\s*-\s*(\d+)/);
+        if (m) {
+          const c1 = parseInt(m[1], 10), s1 = parseInt(m[2], 10);
+          const c2 = parseInt(m[3], 10), s2 = parseInt(m[4], 10);
+          if (c1 === c2) {
+            addRange(c1, s1, s2);
+          } else if (fallbackChapter === c1) {
+            addRange(c1, s1, 80);
+          } else if (fallbackChapter === c2) {
+            addRange(c2, 1, s2);
+          }
+          return;
+        }
+
+        // Pattern B: 29-10 – 19 (second number omits chapter prefix)
+        m = part.match(/(\d+)\s*-\s*(\d+)\s*–\s*(\d+)(?!\s*-)/);
+        if (m) {
+          addRange(parseInt(m[1], 10), parseInt(m[2], 10), parseInt(m[3], 10));
+          return;
+        }
+
+        // Pattern C: 10 – 19 (both omit chapter prefix)
+        m = part.match(/^(\d+)\s*–\s*(\d+)$/);
+        if (m && fallbackChapter) {
+          addRange(fallbackChapter, parseInt(m[1], 10), parseInt(m[2], 10));
+          return;
+        }
+
+        // Pattern D: single stage 29-11
+        const allSingles = [...part.matchAll(/(\d+)\s*-\s*(\d+)/g)];
+        if (allSingles.length > 0) {
+          allSingles.forEach(sm => stages.add(`${parseInt(sm[1], 10)}-${parseInt(sm[2], 10)}`));
+          return;
+        }
+
+        // Pattern E: bare stage number (from data-stages="10,11,12")
+        const onlyNum = part.match(/^(\d+)$/);
+        if (onlyNum && fallbackChapter) {
+          stages.add(`${fallbackChapter}-${parseInt(onlyNum[1], 10)}`);
+        }
+      });
+      return Array.from(stages);
+    }
+
+    function parseCfChapterHtml(htmlText, chapter) {
+      const doc = new DOMParser().parseFromString(htmlText, 'text/html');
+      const cards = [];
+      let nodes = Array.from(doc.querySelectorAll('article.stage'));
+      if (nodes.length === 0) {
+        nodes = Array.from(doc.querySelectorAll('article, .stage')).filter(el => el.querySelector('.board'));
+      }
+      nodes.forEach(art => {
+        const h3 = art.querySelector('h3.stage-title') || art.querySelector('h3, h2');
+        let rangeTitle = '';
+        if (h3) {
+          const clone = h3.cloneNode(true);
+          clone.querySelectorAll('.card-meta, time, .level').forEach(el => el.remove());
+          rangeTitle = clone.textContent.replace(/\s+/g, ' ').trim();
+        }
+        const lvAttr = art.getAttribute('data-level') || '';
+        const lvEl = art.querySelector('.level');
+        const levelTxt = lvEl ? lvEl.textContent.trim() : (lvAttr ? `Lv.${lvAttr}` : '');
+        const timeEl = art.querySelector('time');
+        const dateTxt = timeEl ? timeEl.textContent.trim() : '';
+        const posterEl = art.querySelector('p.poster a') || art.querySelector('p.poster');
+        const authorTxt = posterEl ? posterEl.textContent.replace(/^Đăng bởi\s*/i, '').trim() : '';
+
+        const board = art.querySelector('.board');
+        const cells = [];
+        if (board) {
+          const cellEls = board.querySelectorAll(':scope > .cell').length > 0
+            ? board.querySelectorAll(':scope > .cell')
+            : board.querySelectorAll('.cell');
+          cellEls.forEach((cellEl, idx) => {
+            const img = cellEl.querySelector('img');
+            if (!img) return;
+            const title = cellEl.getAttribute('title') || img.getAttribute('alt') || '';
+            const parts = title.split('·').map(p => p.trim());
+            const name = parts[0] || '';
+            const tier = (parts[1] && /^T\d$/.test(parts[1])) ? parts[1] : '';
+            const src = img.getAttribute('src') || '';
+            const slug = src.replace(/^.*\//, '').replace(/\.(png|webp).*$/i, '');
+            if (slug) cells.push([idx, name || slug, slug, tier]);
+          });
+        }
+        if (cells.length > 0) {
+          const stageSet = new Set(expandCampaignRange(rangeTitle, chapter));
+          // Also read data-stages / data-stage / id attributes if present
+          const dataStages = art.getAttribute('data-stages') || art.getAttribute('data-stage') || '';
+          if (dataStages) {
+            expandCampaignRange(dataStages, chapter).forEach(s => stageSet.add(s));
+          }
+          const idAttr = art.getAttribute('id') || '';
+          const idMatch = idAttr.match(/(\d+)-(\d+)/);
+          if (idMatch && parseInt(idMatch[1], 10) === chapter) {
+            stageSet.add(`${chapter}-${parseInt(idMatch[2], 10)}`);
+          }
+          const stages = Array.from(stageSet);
+          const stageNums = stages
+            .map(s => { const m = s.match(/^(\d+)-(\d+)$/); return m && parseInt(m[1], 10) === chapter ? parseInt(m[2], 10) : null; })
+            .filter(n => n !== null);
+          cards.push({
+            src: 'cf',
+            title: rangeTitle || `Chương ${chapter}`,
+            stages,
+            minStage: stageNums.length ? Math.min(...stageNums) : 999,
+            maxStage: stageNums.length ? Math.max(...stageNums) : -1,
+            meta: [levelTxt, authorTxt, dateTxt].filter(Boolean).join(' · ') || 'Critter Formations',
+            cells
+          });
+        }
+      });
+      return cards;
+    }
+
+    async function fetchChapterFormations(chapter) {
+      if (chapterCache.has(chapter)) return chapterCache.get(chapter);
+      try {
+        const url = `https://critterformations.com/vi/chapter/${chapter}/`;
+        const resp = await fetch(url, { mode: 'cors' });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const text = await resp.text();
+        const parsedCards = parseCfChapterHtml(text, chapter);
+        chapterCache.set(chapter, parsedCards);
+        return parsedCards;
+      } catch (err) {
+        throw err;
+      }
+    }
+
+    function renderCampaignCards(parsed, cards) {
+      campaignLiveStatus.classList.add('hidden');
+      campaignBoardsGrid.innerHTML = '';
+
+      if (parsed.type === 'stage') {
+        campaignStepBtns.classList.remove('hidden');
+        campaignPrevBtn.disabled = parsed.stageNum <= 1;
+        campaignPrevBtn.classList.toggle('opacity-40', parsed.stageNum <= 1);
+        campaignNextBtn.disabled = parsed.stageNum >= 80;
+        campaignNextBtn.classList.toggle('opacity-40', parsed.stageNum >= 80);
+
+        const isRound = parsed.stageNum % 10 === 0;
+        if (isRound) {
+          campaignRoundNotice.classList.remove('hidden');
+          campaignRoundNotice.innerHTML = `
+            <span>Màn tròn <strong>${escapeHtml(parsed.label)}</strong> có thêm đội hình trên Tatadex (trang gốc không hỗ trợ tải trực tiếp vào khung này).</span>
+            <a href="https://tatadex.site/vi/campaign/${encodeURIComponent(parsed.label)}" target="_blank" rel="noopener noreferrer"
+              class="tap-btn px-2.5 py-1 rounded-lg bg-sky-400 hover:bg-sky-300 text-slate-950 font-extrabold text-[11px] shrink-0">
+              Đối chiếu Tatadex ↗
+            </a>
+          `;
+        } else {
+          campaignRoundNotice.classList.add('hidden');
+        }
+      } else {
+        campaignStepBtns.classList.add('hidden');
+        campaignRoundNotice.classList.add('hidden');
+      }
+
+      let matched = parsed.type === 'stage'
+        ? cards.filter(c => c.stages.includes(parsed.label))
+        : cards;
+      let isFallbackNearest = false;
+
+      if (matched.length === 0 && parsed.type === 'stage' && cards.length > 0) {
+        // Critter Formations sometimes omits intermediate stage labels (reuse nearest formation)
+        const targetNum = parsed.stageNum;
+        const ranked = cards
+          .map(c => {
+            const dist = targetNum < c.minStage ? (c.minStage - targetNum)
+              : (targetNum > c.maxStage ? (targetNum - c.maxStage) : 0);
+            return { card: c, dist, before: c.maxStage <= targetNum };
+          })
+          .sort((a, b) => (a.dist - b.dist) || (a.before === b.before ? 0 : a.before ? -1 : 1));
+        matched = ranked.slice(0, 2).map(x => x.card);
+        isFallbackNearest = true;
+      }
+
+      if (matched.length === 0) {
+        campaignLiveTitle.textContent = parsed.type === 'stage'
+          ? `Màn ${parsed.label}`
+          : `Chương ${parsed.chapter}`;
+        campaignLiveSubtitle.textContent = 'Chưa có đội hình trên Critter Formations cho chương này.';
+        campaignLiveStatus.classList.remove('hidden');
+        campaignLiveStatus.innerHTML = `Không tìm thấy bàn cờ cho <strong>${escapeHtml(parsed.label)}</strong> trong dữ liệu Chương ${parsed.chapter}. Bạn có thể bấm nút mở trang gốc hoặc Tìm Google ở trên.`;
+        return;
+      }
+
+      if (isFallbackNearest) {
+        campaignLiveTitle.textContent = `Màn ${parsed.label} (đội hình gần nhất trong C${parsed.chapter})`;
+        campaignLiveSubtitle.textContent = `Critter Formations không gắn nhãn riêng cho ${parsed.label} — gợi ý đội hình màn kế cận để bạn áp dụng.`;
+        campaignLiveStatus.classList.remove('hidden');
+        campaignLiveStatus.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 text-left">
+            <span>Trang nguồn gộp/bỏ qua nhãn riêng cho <strong>${escapeHtml(parsed.label)}</strong>. Đang hiển thị <strong>${matched.length}</strong> đội hình gần nhất trong Chương ${parsed.chapter}:</span>
+            <button id="showFullChapterBtn" type="button"
+              class="tap-btn px-3 py-1.5 rounded-lg bg-violet-400 hover:bg-violet-300 text-slate-950 font-extrabold text-[11px] shrink-0">
+              Xem cả Chương ${parsed.chapter} (${cards.length})
+            </button>
+          </div>
+        `;
+        const fullBtn = document.getElementById('showFullChapterBtn');
+        if (fullBtn) {
+          fullBtn.addEventListener('click', () => {
+            stageInput.value = String(parsed.chapter);
+            updateRoute(String(parsed.chapter), false);
+            renderCampaignCards({ type: 'chapter', chapter: parsed.chapter, label: String(parsed.chapter) }, cards);
+          });
+        }
+      } else {
+        campaignLiveTitle.textContent = parsed.type === 'stage'
+          ? `Đội hình Màn ${parsed.label}`
+          : `Toàn bộ đội hình Chương ${parsed.chapter}`;
+        campaignLiveSubtitle.textContent = `Hiển thị trực tiếp ${matched.length} bàn cờ từ Critter Formations (có bậc T1–T3).`;
+      }
+
+      matched.forEach(item => {
+        const card = document.createElement('article');
+        card.className = 'rounded-2xl bg-slate-900/80 border border-slate-700/80 p-3.5 space-y-3 flex flex-col justify-between';
+        const header = document.createElement('div');
+        header.className = 'flex items-start justify-between gap-2';
+        header.innerHTML = `
+          <div class="min-w-0">
+            <div class="text-sm font-extrabold text-white leading-snug">Màn ${escapeHtml(item.title)}</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(item.meta)}</div>
+          </div>
+          <div class="shrink-0">${renderSourceBadge(['cf'])}</div>
+        `;
+        card.appendChild(header);
+        card.appendChild(createBoardElement(item.cells, 5, 5, {
+          compact: campaignState.compact,
+          topLabel: '▲ Phía quân địch'
+        }));
+        campaignBoardsGrid.appendChild(card);
+      });
+    }
+
+    async function loadCampaignInline(parsed) {
+      if (!parsed) return;
+      campaignState.parsed = parsed;
+      const mySeq = ++campaignState.reqSeq;
+
+      campaignLiveTitle.textContent = parsed.type === 'stage'
+        ? `Đang tải Màn ${parsed.label}...`
+        : `Đang tải Chương ${parsed.chapter}...`;
+      campaignLiveSubtitle.textContent = 'Đang lấy bàn cờ trực tiếp từ Critter Formations...';
+      campaignLiveStatus.classList.remove('hidden');
+      campaignLiveStatus.textContent = 'Đang tải dữ liệu đội hình...';
+      campaignBoardsGrid.innerHTML = '';
+
+      try {
+        const cards = await fetchChapterFormations(parsed.chapter);
+        if (mySeq !== campaignState.reqSeq) return;
+        renderCampaignCards(parsed, cards);
+      } catch (err) {
+        if (mySeq !== campaignState.reqSeq) return;
+        campaignLiveTitle.textContent = parsed.type === 'stage'
+          ? `Màn ${parsed.label}`
+          : `Chương ${parsed.chapter}`;
+        campaignLiveSubtitle.textContent = 'Không thể tải trực tiếp ngay lúc này.';
+        campaignLiveStatus.classList.remove('hidden');
+        campaignLiveStatus.innerHTML = `Không tải được dữ liệu trực tiếp cho Chương ${parsed.chapter} (có thể chương chưa có trên Critter Formations hoặc mạng bị gián đoạn). Bạn vẫn có thể bấm nút <strong>Mở</strong> ở trên để xem ngay.`;
+      }
+    }
+
+    function stepCampaignStage(delta) {
+      const p = campaignState.parsed;
+      if (!p || p.type !== 'stage') return;
+      const nextNum = Math.max(1, Math.min(80, p.stageNum + delta));
+      if (nextNum === p.stageNum) return;
+      const nextCode = `${p.chapter}-${nextNum}`;
+      stageInput.value = nextCode;
+      updateRoute(nextCode, true);
+      const nextParsed = parseQuery(nextCode);
+      if (nextParsed) loadCampaignInline(nextParsed);
+    }
+
+    campaignPrevBtn.addEventListener('click', () => stepCampaignStage(-1));
+    campaignNextBtn.addEventListener('click', () => stepCampaignStage(1));
+    campaignCompactToggle.addEventListener('change', () => {
+      campaignState.compact = campaignCompactToggle.checked;
+      if (campaignState.parsed && chapterCache.has(campaignState.parsed.chapter)) {
+        renderCampaignCards(campaignState.parsed, chapterCache.get(campaignState.parsed.chapter));
+      }
+    });
 
     lookupForm.addEventListener('submit', (e) => {
       e.preventDefault();
       if (updateRoute(stageInput.value, true)) {
-        window.open(currentPrimaryUrl, '_blank', 'noopener,noreferrer');
+        const parsed = parseQuery(stageInput.value);
+        if (parsed) loadCampaignInline(parsed);
       }
     });
-
     stageInput.addEventListener('input', () => {
-      updateRoute(stageInput.value, false);
+      const ok = updateRoute(stageInput.value, false);
+      if (campaignDebounceTimer) clearTimeout(campaignDebounceTimer);
+      if (ok) {
+        const parsed = parseQuery(stageInput.value);
+        if (parsed) {
+          campaignDebounceTimer = setTimeout(() => loadCampaignInline(parsed), 420);
+        }
+      }
     });
-
-    primaryBtn.addEventListener('click', () => {
-      if (currentHistoryLabel) addToHistory(currentHistoryLabel);
-    });
-
     copyPrimaryBtn.addEventListener('click', () => {
       const text = currentPrimaryUrl;
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -315,7 +949,6 @@
         fallbackCopy(text);
       }
     });
-
     function fallbackCopy(text) {
       const ta = document.createElement('textarea');
       ta.value = text;
@@ -332,17 +965,293 @@
       document.body.removeChild(ta);
     }
 
-    clearHistoryBtn.addEventListener('click', () => {
-      saveHistory([]);
-      renderHistory();
-      showToast('Đã xóa lịch sử');
+    // ==================== TAB 2: BOSS CHALLENGE LOGIC ====================
+    function renderBossSelector() {
+      bossSelector.innerHTML = '';
+      FORMATIONS_DATA.bossMeta.forEach(b => {
+        const merged = mergeFormations(FORMATIONS_DATA.boss[b.slug] || []);
+        const isActive = bossState.slug === b.slug;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = isActive
+          ? 'tap-btn rounded-2xl p-2.5 bg-rose-500/20 border-2 border-rose-400 flex items-center sm:flex-col gap-2.5 sm:gap-1.5 text-left sm:text-center'
+          : 'tap-btn rounded-2xl p-2.5 bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 flex items-center sm:flex-col gap-2.5 sm:gap-1.5 text-left sm:text-center';
+        btn.innerHTML = `
+          <img src="${b.img}" alt="${escapeHtml(b.name)}" loading="lazy"
+            class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl object-cover bg-slate-800 border border-slate-700 shrink-0" />
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold ${isActive ? 'text-white' : 'text-slate-200'} truncate">${escapeHtml(b.name)}</div>
+            <div class="text-[10px] font-semibold ${isActive ? 'text-rose-200' : 'text-slate-400'}">${merged.length} đội hình</div>
+          </div>
+        `;
+        btn.addEventListener('click', () => {
+          bossState.slug = b.slug;
+          renderBossView();
+        });
+        bossSelector.appendChild(btn);
+      });
+    }
+
+    function updateBossFilterButtons() {
+      document.querySelectorAll('.boss-src-btn').forEach(btn => {
+        const active = btn.dataset.bossSrc === bossState.source;
+        btn.className = active
+          ? 'boss-src-btn tap-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-950'
+          : 'boss-src-btn tap-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700';
+      });
+    }
+
+    function renderBossView() {
+      renderBossSelector();
+      updateBossFilterButtons();
+
+      const bossMeta = FORMATIONS_DATA.bossMeta.find(b => b.slug === bossState.slug) || FORMATIONS_DATA.bossMeta[0];
+      bossTdLink.href = `https://tatadex.site/vi/boss/${bossMeta.slug}`;
+      bossCfLink.href = `https://critterformations.com/vi/boss/${bossMeta.slug}/`;
+
+      const rawList = FORMATIONS_DATA.boss[bossMeta.slug] || [];
+      const mergedAll = mergeFormations(rawList);
+      const cfCount = mergedAll.filter(x => x.sources.includes('cf')).length;
+      const tdCount = mergedAll.filter(x => x.sources.includes('td')).length;
+
+      const filtered = mergedAll.filter(item => {
+        if (bossState.source === 'all') return true;
+        return item.sources.includes(bossState.source);
+      });
+
+      bossSummaryBar.innerHTML = `
+        <span><strong class="text-white">${escapeHtml(bossMeta.name)}</strong>: hiển thị <strong class="text-rose-300">${filtered.length}</strong> / ${mergedAll.length} đội hình khác nhau</span>
+        <span class="text-slate-400">Critter Formations: ${cfCount} · Tatadex: ${tdCount}</span>
+      `;
+
+      bossBoardsGrid.innerHTML = '';
+      if (filtered.length === 0) {
+        bossBoardsGrid.innerHTML = '<div class="col-span-full glass-card rounded-2xl p-6 text-center text-sm text-slate-400">Không có đội hình nào cho bộ lọc này.</div>';
+        return;
+      }
+
+      filtered.forEach((item, idx) => {
+        const card = document.createElement('article');
+        card.className = 'glass-card rounded-3xl p-4 space-y-3 flex flex-col justify-between';
+
+        const header = document.createElement('div');
+        header.className = 'flex items-start justify-between gap-2';
+        header.innerHTML = `
+          <div class="min-w-0">
+            <div class="text-sm font-extrabold text-white leading-snug">${escapeHtml(item.title || ('Đội hình #' + (idx + 1)))}</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(item.meta || '')}</div>
+          </div>
+          <div class="shrink-0">${renderSourceBadge(item.sources)}</div>
+        `;
+        card.appendChild(header);
+
+        card.appendChild(createBoardElement(item.cells, 5, 5, {
+          compact: bossState.compact,
+          topLabel: '▲ Phía trùm'
+        }));
+
+        bossBoardsGrid.appendChild(card);
+      });
+    }
+
+    document.querySelectorAll('.boss-src-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        bossState.source = btn.dataset.bossSrc;
+        renderBossView();
+      });
     });
+    bossCompactToggle.addEventListener('change', () => {
+      bossState.compact = bossCompactToggle.checked;
+      renderBossView();
+    });
+
+    // ==================== TAB 3: BADGE DOJO LOGIC ====================
+    function renderDojoSelectors() {
+      // Elements
+      dojoElementSelector.innerHTML = '';
+      DOJO_ELEMENTS.forEach(el => {
+        const active = dojoState.element === el.slug;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = active
+          ? `tap-btn rounded-2xl py-2 px-1.5 border-2 font-extrabold text-xs text-center ${el.activeCls}`
+          : 'tap-btn rounded-2xl py-2 px-1.5 bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 font-bold text-xs text-slate-300 text-center';
+        btn.innerHTML = `<div class="text-base leading-none mb-1">${el.icon}</div><div>${el.name}</div>`;
+        btn.addEventListener('click', () => {
+          dojoState.element = el.slug;
+          renderDojoView();
+        });
+        dojoElementSelector.appendChild(btn);
+      });
+
+      // Floors 1-7
+      dojoFloorSelector.innerHTML = '';
+      for (let f = 1; f <= 7; f++) {
+        const active = dojoState.floor === f;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = active
+          ? 'tap-btn py-2 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-xs text-center'
+          : 'tap-btn py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-slate-300 font-bold text-xs text-center';
+        btn.textContent = `T${f}`;
+        btn.title = `Tầng ${f}`;
+        btn.addEventListener('click', () => {
+          dojoState.floor = f;
+          dojoState.stage = 0;
+          dojoQuickInput.value = '';
+          renderDojoView();
+        });
+        dojoFloorSelector.appendChild(btn);
+      }
+
+      // Stages: Tất cả + 1..10
+      dojoStageSelector.innerHTML = '';
+      const makeStageBtn = (stNum, label) => {
+        const active = dojoState.stage === stNum;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = active
+          ? 'tap-btn px-2.5 py-1.5 rounded-xl bg-sky-400 text-slate-950 font-extrabold text-xs'
+          : 'tap-btn px-2.5 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-slate-300 font-bold text-xs';
+        btn.textContent = label;
+        btn.addEventListener('click', () => {
+          dojoState.stage = stNum;
+          dojoQuickInput.value = stNum ? `${dojoState.floor}-${stNum}` : '';
+          renderDojoView();
+        });
+        return btn;
+      };
+      dojoStageSelector.appendChild(makeStageBtn(0, `Cả tầng ${dojoState.floor}`));
+      for (let s = 1; s <= 10; s++) {
+        dojoStageSelector.appendChild(makeStageBtn(s, `${dojoState.floor}-${s}`));
+      }
+
+      // Source filter buttons
+      document.querySelectorAll('.dojo-src-btn').forEach(btn => {
+        const active = btn.dataset.dojoSrc === dojoState.source;
+        btn.className = active
+          ? 'dojo-src-btn tap-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-950'
+          : 'dojo-src-btn tap-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700';
+      });
+    }
+
+    function renderDojoView() {
+      renderDojoSelectors();
+
+      const elMeta = DOJO_ELEMENTS.find(e => e.slug === dojoState.element) || DOJO_ELEMENTS[0];
+      const stageCode = dojoState.stage > 0 ? `${dojoState.floor}-${dojoState.stage}` : '';
+
+      dojoTdLink.href = stageCode
+        ? `https://tatadex.site/vi/dojo/${elMeta.slug}/${stageCode}`
+        : `https://tatadex.site/vi/dojo/${elMeta.slug}/stage/${dojoState.floor}`;
+      dojoTdLink.textContent = stageCode ? `Tatadex (${stageCode}) ↗` : `Tatadex (Tầng ${dojoState.floor}) ↗`;
+      dojoCfLink.href = `https://critterformations.com/vi/dojo/${elMeta.slug}/`;
+
+      const allCards = FORMATIONS_DATA.dojo[elMeta.slug] || [];
+      const matching = allCards.filter(card => {
+        if (card.floor !== dojoState.floor) return false;
+        if (stageCode && !card.stages.includes(stageCode)) return false;
+        return true;
+      });
+
+      // Merge identical formations across Tatadex & Critter Formations, keep ALL distinct ones
+      const mergedAll = mergeFormations(matching);
+      const cfCount = mergedAll.filter(x => x.sources.includes('cf')).length;
+      const tdCount = mergedAll.filter(x => x.sources.includes('td')).length;
+
+      const filtered = mergedAll.filter(item => {
+        if (dojoState.source === 'all') return true;
+        return item.sources.includes(dojoState.source);
+      });
+
+      const scopeLabel = stageCode ? `${elMeta.icon} Võ đường ${elMeta.name} ${stageCode}` : `${elMeta.icon} Võ đường ${elMeta.name} — Tầng ${dojoState.floor}`;
+      dojoSummaryBar.innerHTML = `
+        <span><strong class="text-white">${scopeLabel}</strong>: hiển thị <strong class="text-amber-300">${filtered.length}</strong> / ${mergedAll.length} đội hình khác nhau</span>
+        <span class="text-slate-400">Critter Formations: ${cfCount} · Tatadex nhúng sẵn: ${tdCount}</span>
+      `;
+
+      if (dojoState.floor >= 2) {
+        const tdStageUrl = stageCode
+          ? `https://tatadex.site/vi/dojo/${elMeta.slug}/${stageCode}`
+          : `https://tatadex.site/vi/dojo/${elMeta.slug}/stage/${dojoState.floor}`;
+        dojoFloorNotice.classList.remove('hidden');
+        dojoFloorNotice.innerHTML = `
+          <span>Tầng ${dojoState.floor} đã nhúng sẵn toàn bộ đội hình Critter Formations (có bậc T1–T3). Mở thêm Tatadex để đối chiếu biến thể khác:</span>
+          <a href="${tdStageUrl}" target="_blank" rel="noopener noreferrer"
+            class="tap-btn px-2.5 py-1 rounded-lg bg-sky-400 hover:bg-sky-300 text-slate-950 font-extrabold text-[11px] shrink-0">
+            Xem thêm trên Tatadex ↗
+          </a>
+        `;
+      } else {
+        dojoFloorNotice.classList.add('hidden');
+      }
+
+      dojoBoardsGrid.innerHTML = '';
+      if (filtered.length === 0) {
+        dojoBoardsGrid.innerHTML = '<div class="col-span-full glass-card rounded-2xl p-6 text-center text-sm text-slate-400">Không có đội hình nhúng sẵn cho bộ lọc này. Bạn có thể bấm nút Tatadex hoặc Critter Formations ở trên để xem trực tiếp.</div>';
+        return;
+      }
+
+      filtered.forEach(item => {
+        const card = document.createElement('article');
+        card.className = 'glass-card rounded-3xl p-4 space-y-3 flex flex-col justify-between';
+
+        const header = document.createElement('div');
+        header.className = 'flex items-start justify-between gap-2';
+        header.innerHTML = `
+          <div class="min-w-0">
+            <div class="text-sm font-extrabold text-white leading-snug">
+              ${elMeta.icon} ${elMeta.name} <span class="${elMeta.badgeCls}">${escapeHtml(item.range)}</span>
+            </div>
+            <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(item.meta || '')}</div>
+          </div>
+          <div class="shrink-0">${renderSourceBadge(item.sources)}</div>
+        `;
+        card.appendChild(header);
+
+        card.appendChild(createBoardElement(item.cells, 3, 4, {
+          compact: false,
+          topLabel: '▲ Phía quân địch'
+        }));
+
+        dojoBoardsGrid.appendChild(card);
+      });
+    }
+
+    document.querySelectorAll('.dojo-src-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        dojoState.source = btn.dataset.dojoSrc;
+        renderDojoView();
+      });
+    });
+
+    dojoQuickInput.addEventListener('input', () => {
+      const m = dojoQuickInput.value.trim().match(/^([1-7])(?:-([1-9]|10))?$/);
+      if (m) {
+        dojoState.floor = parseInt(m[1], 10);
+        dojoState.stage = m[2] ? parseInt(m[2], 10) : 0;
+        renderDojoView();
+      }
+    });
+
+    // ==================== GUIDE & INIT ====================
+    const appLogo = document.getElementById('appLogo');
+    appLogo.addEventListener('error', () => {
+      appLogo.src = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#ea580c"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g)"/><text x="32" y="42" text-anchor="middle" font-size="30">⚔️</text></svg>');
+    }, { once: true });
 
     guideToggleBtn.addEventListener('click', () => guidePanel.classList.toggle('hidden'));
     guideCloseBtn.addEventListener('click', () => guidePanel.classList.add('hidden'));
 
-    renderHistory();
     updateRoute('26-56', false);
+    loadCampaignInline(parseQuery('26-56'));
+
+    let savedTab = 'campaign';
+    try {
+      const t = localStorage.getItem(TAB_STORAGE_KEY);
+      if (t && panels[t]) savedTab = t;
+    } catch (e) {}
+    setActiveTab(savedTab);
   </script>
 </body>
 </html>
