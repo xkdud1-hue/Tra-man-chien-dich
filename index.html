@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Tra Đội Hình — Chiến Thú Hỗn Chiến</title>
   <meta name="theme-color" content="#0f172a">
   <meta name="mobile-web-app-capable" content="yes">
@@ -10,7 +10,11 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Tra Đội Hình">
   <link rel="icon" type="image/png" sizes="192x192" href="icon.png">
-  <link rel="apple-touch-icon" sizes="192x192" href="icon.png">
+  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icon.png">
+  <link rel="apple-touch-icon" sizes="167x167" href="icon.png">
+  <link rel="apple-touch-icon" sizes="152x152" href="icon.png">
+  <link rel="apple-touch-icon" sizes="120x120" href="icon.png">
   <link rel="manifest" href="manifest.json">
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
@@ -18,6 +22,14 @@
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       background: radial-gradient(circle at top, #172554 0%, #0f172a 48%, #090e1a 100%);
       min-height: 100vh;
+      padding-top: max(1.25rem, env(safe-area-inset-top));
+      padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+      padding-left: max(0.75rem, env(safe-area-inset-left));
+      padding-right: max(0.75rem, env(safe-area-inset-right));
+      -webkit-tap-highlight-color: transparent;
+    }
+    .ios-app-icon {
+      border-radius: 22.5%;
     }
     .glass-card {
       background: rgba(15, 23, 42, 0.88);
@@ -93,7 +105,7 @@
         <img id="appLogo"
           src="https://raw.githubusercontent.com/xkdud1-hue/Tra-man-chien-dich/main/icon.png"
           alt="Logo Tra Đội Hình"
-          class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl object-cover shadow-lg shadow-orange-500/25 border border-amber-400/50 shrink-0" />
+          class="w-11 h-11 sm:w-12 sm:h-12 ios-app-icon object-cover shadow-lg shadow-orange-500/25 border border-amber-400/40 shrink-0 bg-[#0f172a]" />
         <div class="min-w-0">
           <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white leading-tight truncate">
             Tra Đội Hình Nhanh
@@ -110,16 +122,29 @@
     </header>
 
     <!-- PWA Pin Guide -->
-    <section id="guidePanel" class="hidden glass-card rounded-2xl p-4 text-xs text-slate-300 space-y-2 border-amber-500/30">
+    <section id="guidePanel" class="hidden glass-card rounded-2xl p-4 text-xs text-slate-300 space-y-3 border-amber-500/30">
       <div class="flex items-center justify-between">
-        <span class="font-bold text-amber-300">Cách đưa ra màn hình chính (Chrome Android)</span>
+        <span class="font-bold text-amber-300">Cách ghim icon ra màn hình chính</span>
         <button id="guideCloseBtn" type="button" class="text-slate-400 hover:text-white font-bold px-1.5 py-0.5">✕</button>
       </div>
-      <ol class="list-decimal list-inside space-y-1 text-slate-300">
-        <li>Mở trang web này bằng Chrome trên điện thoại.</li>
-        <li>Chạm biểu tượng <span class="px-1.5 py-0.5 rounded bg-slate-800 text-white font-mono">⋮</span> ở góc trên phải.</li>
-        <li>Chọn <span class="text-white font-semibold">Thêm vào Màn hình chính</span> để tạo icon 1 chạm.</li>
-      </ol>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="rounded-xl bg-slate-900/75 border border-slate-800 p-3 space-y-1.5">
+          <div class="font-bold text-sky-300">iOS (Safari trên iPhone / iPad)</div>
+          <ol class="list-decimal list-inside space-y-1 text-slate-300">
+            <li>Mở trang web này bằng trình duyệt <span class="text-white font-semibold">Safari</span>.</li>
+            <li>Chạm nút <span class="px-1.5 py-0.5 rounded bg-slate-800 text-white font-semibold">Chia sẻ ⎋</span> ở thanh dưới.</li>
+            <li>Chọn <span class="text-white font-semibold">Thêm vào MH chính</span> rồi bấm <span class="text-white font-semibold">Thêm</span>.</li>
+          </ol>
+        </div>
+        <div class="rounded-xl bg-slate-900/75 border border-slate-800 p-3 space-y-1.5">
+          <div class="font-bold text-emerald-300">Android (Chrome)</div>
+          <ol class="list-decimal list-inside space-y-1 text-slate-300">
+            <li>Mở trang web này bằng <span class="text-white font-semibold">Chrome</span>.</li>
+            <li>Chạm biểu tượng <span class="px-1.5 py-0.5 rounded bg-slate-800 text-white font-mono">⋮</span> ở góc trên phải.</li>
+            <li>Chọn <span class="text-white font-semibold">Thêm vào Màn hình chính</span> để tạo icon 1 chạm.</li>
+          </ol>
+        </div>
+      </div>
     </section>
 
     <!-- Primary Mode Tabs -->
